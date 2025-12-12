@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Text>Command Test</Text>
+    <Description>Some description for Test</Description>
+    <Assembly>Test.dll</Assembly>
+    <FullClassName>Test.Command</FullClassName>
+    <ClientId>554cb754-aeb9-4c31-b825-e06a68846313</ClientId>
+    <VendorId>com.typepad.thebuildingcoder</VendorId>
+    <VendorDescription>The Building Coder, http://thebuildingcoder.typepad.com</VendorDescription>
+  </AddIn>
+  <AddIn Type="Application">
+    <Name>Application Test</Name>
+    <Assembly>Test.dll</Assembly>
+    <FullClassName>Test.App</FullClassName>
+    <ClientId>638944ef-2f95-4800-ba2c-cbd05f56f37a</ClientId>
+    <VendorId>com.typepad.thebuildingcoder</VendorId>
+    <VendorDescription>The Building Coder, http://thebuildingcoder.typepad.com</VendorDescription>
+  </AddIn>
+</RevitAddIns>

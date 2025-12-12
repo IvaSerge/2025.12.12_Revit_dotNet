@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+	<AddIn Type="Command">
+		<Name>PrintPDF</Name>
+		<Assembly>PrintPDF\PrintPDF.dll</Assembly>
+		<FullClassName>PrintPDF.PrintPDFCommand</FullClassName>
+		<AddInId>{B3A8F5E2-7A4D-4A8D-9B2C-1D1E8F3A9B6D}</AddInId>
+		<VendorId>YourVendor</VendorId>
+	</AddIn>
+</RevitAddIns>

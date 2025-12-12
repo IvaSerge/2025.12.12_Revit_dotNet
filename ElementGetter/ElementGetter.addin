@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Name>ElementGetter</Name>
+    <Assembly>ElementGetter.dll</Assembly>
+    <FullClassName>ElementGetter.Command</FullClassName>
+    <AddInId>{88715555-f512-430e-a109-146434592756}</AddInId>
+    <VendorId>SI</VendorId>
+  </AddIn>
+</RevitAddIns>

@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Name>BoqExport</Name>
+    <Assembly>BoqExport\BoqExport.dll</Assembly>
+    <FullClassName>BoqExport.Command</FullClassName>
+    <AddInId>{695DB9AC-11B7-4737-9C56-48E79B428E84}</AddInId>
+    <VendorId>SI</VendorId>
+  </AddIn>
+</RevitAddIns>

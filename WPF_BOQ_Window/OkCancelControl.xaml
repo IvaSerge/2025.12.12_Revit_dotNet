@@ -1,0 +1,49 @@
+﻿<UserControl x:Class="Wpf_MainWindow.OkCancelControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="60" d:DesignWidth="450">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <!-- Row 0: Spacer -->
+            <RowDefinition Height="Auto"/>
+            <!-- Row 1: Buttons -->
+            <RowDefinition Height="15"/>
+            <!-- Row 2: Bottom Spacer -->
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <!-- Column 0: Resizable spacer -->
+                <ColumnDefinition Width="75"/>
+                <!-- Column 1: OK Button -->
+                <ColumnDefinition Width="75"/>
+                <!-- Column 2: Cancel Button -->
+                <ColumnDefinition Width="15"/>
+                <!-- Column 3: Right Spacer -->
+            </Grid.ColumnDefinitions>
+
+            <!-- OK Button -->
+            <Button Grid.Column="1" 
+                    Content="OK" 
+                    Padding="10,5" 
+                    Margin="0,-5,5,-5"
+                    VerticalAlignment="Top"
+                    Command="{Binding DataContext.OkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+            <!-- Cancel Button -->
+            <Button Grid.Column="2" 
+                    Content="Cancel" 
+                    Padding="10,5" 
+                    Margin="0,-5,0,-5"
+                    VerticalAlignment="Top"
+                    Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+        </Grid>
+    </Grid>
+</UserControl>

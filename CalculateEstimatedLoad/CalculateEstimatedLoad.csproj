@@ -1,0 +1,50 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<RootNamespace>CalculateEstimatedLoad</RootNamespace>
+		<AssemblyName>CalculateEstimatedLoad</AssemblyName>
+		<OutputType>Library</OutputType>
+		<GenerateAssemblyInfo>True</GenerateAssemblyInfo>
+		<Platforms>AnyCPU;x86;x64</Platforms>
+
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+		<NoWarn>1701;1702;MSB3277</NoWarn>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+		<NoWarn>1701;1702;MSB3277</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="ElementGetter">
+			<HintPath>..\ElementGetter\bin\Debug\net8.0-windows\ElementGetter.dll</HintPath>
+			<Private></Private>
+			<EmbedInteropTypes>False</EmbedInteropTypes>
+			<SpecificVersion>False</SpecificVersion>
+		</Reference>
+		<Reference Include="RevitAPI">
+			<HintPath>..\..\Program Files\Autodesk\Revit 2025\RevitAPI.dll</HintPath>
+			<Private>False</Private>
+			<EmbedInteropTypes>False</EmbedInteropTypes>
+			<SpecificVersion>False</SpecificVersion>
+		</Reference>
+		<Reference Include="RevitAPIUI">
+			<HintPath>..\..\Program Files\Autodesk\Revit 2025\RevitAPIUI.dll</HintPath>
+			<Private>False</Private>
+			<EmbedInteropTypes>False</EmbedInteropTypes>
+		</Reference>
+	</ItemGroup>
+
+	<PropertyGroup>
+		<PostBuildEvent>
+			setlocal
+			call "$(MSBuildProjectDirectory)\PostBuild.cmd"
+			endlocal
+		</PostBuildEvent>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+</Project>
