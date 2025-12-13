@@ -6,17 +6,22 @@ namespace ChangeSysPathWindow
 {
     public class MainWindowViewModel : INotifyPropertyChanged
     {
-        private string _calculateAll;
+        private bool _calculateAllBool;
         private string _elementId;
-        private string _setTrayParams;
-        private string _setAllPath;
+        private bool _setTrayParamsBool;
+        private bool _setAllPathBool;
+        private bool _checkHealthBool;
 
         public bool OkWasPressed { get; private set; }
 
         public string CalculateAll
         {
-            get => _calculateAll;
-            set { _calculateAll = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("CalculateAll")); }
+            get => _calculateAllBool ? "1" : "0";
+            set
+            {
+                _calculateAllBool = (value == "1");
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CalculateAll)));
+            }
         }
 
         public string ElementId
@@ -27,14 +32,32 @@ namespace ChangeSysPathWindow
 
         public string SetTrayParams
         {
-            get => _setTrayParams;
-            set { _setTrayParams = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("SetTrayParams")); }
+            get => _setTrayParamsBool ? "1" : "0";
+            set
+            {
+                _setTrayParamsBool = (value == "1");
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SetTrayParams)));
+            }
         }
 
         public string SetAllPath
         {
-            get => _setAllPath;
-            set { _setAllPath = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("RevitBoqPhase")); }
+            get => _setAllPathBool ? "1" : "0";
+            set
+            {
+                _setAllPathBool = (value == "1");
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SetAllPath)));
+            }
+        }
+
+        public string CheckHealth
+        {
+            get => _checkHealthBool ? "1" : "0";
+            set
+            {
+                _checkHealthBool = (value == "1");
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CheckHealth)));
+            }
         }
 
         public ICommand OkCommand { get; }

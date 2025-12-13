@@ -3,6 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:ChangeSysPathWindow">
     <Application.Resources>
-         
+        <local:StringToBooleanConverter x:Key="StringToBooleanConverter"/>
     </Application.Resources>
 </Application>

@@ -37,7 +37,7 @@
                      HorizontalAlignment="Center"
                      VerticalAlignment="Center" 
                      GroupName="{Binding GroupName, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                     IsChecked="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+                     IsChecked="{Binding IsRBEnabled, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
 
         <!-- Row 1, Column 3: Placeholder Text -->
         <TextBlock Grid.Row="1" Grid.Column="3"
@@ -47,13 +47,22 @@
 
         <!-- Row 2, Column 3: Checkboxes -->
         <StackPanel Grid.Row="2" Grid.Column="3" VerticalAlignment="Top">
-            <CheckBox x:Name="chkSetTrayParams" Content="Set Tray Parameters" Margin="0,0,0,5"/>
-            <CheckBox x:Name="chkCheckHealth" Content="Check Model Health" Margin="0,0,0,5"/>
-            <CheckBox x:Name="chkSetAllPaths" Content="Change All System Paths in Model" Margin="0,0,0,5"/>
+            <CheckBox x:Name="chkSetTrayParams"
+                      Content="Set Tray Parameters"
+                      Margin="0,0,0,5"
+                      IsChecked="{Binding SetTrayParams, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+
+            <CheckBox x:Name="chkCheckHealth"
+                      Content="Check Model Health"
+                      Margin="0,0,0,5"
+                      IsChecked="{Binding CheckHealth, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+
+            <CheckBox x:Name="chkSetAllPaths"
+                       Content="Change All System Paths in Model"
+                      Margin="0,0,0,5"
+                      IsChecked="{Binding SetAllPaths, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+
         </StackPanel>
-        <CheckBox Grid.Column="4" Content="CheckBox" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="1" VerticalAlignment="Center"/>
-
-
 
     </Grid>
 </UserControl>
