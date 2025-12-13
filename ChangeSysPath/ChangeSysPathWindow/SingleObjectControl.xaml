@@ -5,8 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
              d:DesignHeight="55" d:DesignWidth="300">
-
-    <Grid>
+    <Grid PreviewMouseLeftButtonDown="Grid_PreviewMouseLeftButtonDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <!-- Row 0: Placeholder -->
@@ -16,38 +15,33 @@
             <!-- Row 2: Spacer -->
         </Grid.RowDefinitions>
 
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="5"/>
-            <!-- Left spacer -->
-            <ColumnDefinition Width="15"/>
-            <!-- RadioButton -->
-            <ColumnDefinition Width="*"/>
-            <!-- Placeholder or TextBox -->
-            <ColumnDefinition Width="75"/>
-            <!-- Button -->
-            <ColumnDefinition Width="5"/>
-            <!-- Spacer -->
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5"/>
+                <!-- Left spacer -->
+                <ColumnDefinition Width="15"/>
+                <!-- RadioButton -->
+                <ColumnDefinition Width="*"/>
+                <!-- Placeholder or TextBox -->
+                <ColumnDefinition Width="75"/>
+                <!-- Button -->
+                <ColumnDefinition Width="5"/>
+                <!-- Spacer -->
+            </Grid.ColumnDefinitions>
 
-
-        </Grid.ColumnDefinitions>
-
-        <!-- Row 0, Column 0: Empty spacer -->
-        <!-- Row 0, Column 1: Empty -->
-        <!-- Row 0, Column 2: Placeholder Text -->
-        <TextBlock Grid.Row="0" Grid.Column="2"
+            <!-- Row 0, Column 2: Placeholder Text -->
+            <TextBlock Grid.Row="0" Grid.Column="2"
                    Text="{Binding ControlTitle, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue='Description'}"
                    Margin="5,0,5,0"
                    VerticalAlignment="Center"/>
 
-        <!-- Row 1, Column 0: Empty spacer -->
-        <!-- Row 1, Column 1: RadioButton -->
-        <RadioButton x:Name="EnableRadioButton" 
+            <!-- Row 1, Column 1: RadioButton -->
+            <RadioButton x:Name="EnableRadioButton" 
                      Grid.Row="1"
                      Grid.Column="1"
                      HorizontalAlignment="Center"
                      VerticalAlignment="Center" 
                      GroupName="{Binding GroupName, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                     IsChecked="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+                     IsChecked="{Binding IsRBEnabled, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
 
         <!-- Row 1, Column 2: TextBox -->
         <TextBox x:Name="InputTextBox" 
@@ -58,12 +52,14 @@
                  Text="{Binding InputText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
             <TextBox.Style>
                 <Style TargetType="TextBox">
-                    <Setter Property="IsEnabled" Value="False"/>
+                    <Setter Property="IsReadOnly" Value="True"/>
                     <Setter Property="Background" Value="LightGray"/>
+                    <Setter Property="Foreground" Value="DarkGray"/>
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
-                            <Setter Property="IsEnabled" Value="True"/>
+                            <Setter Property="IsReadOnly" Value="False"/>
                             <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="Black"/>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
@@ -71,17 +67,26 @@
         </TextBox>
 
         <!-- Row 1, Column 3: Button -->
-        <Button Grid.Row="1" Grid.Column="3"
+        <Button x:Name="SelectButton" 
+                Grid.Row="1" 
+                Grid.Column="3"
                 Content="Select" 
                 Padding="10,5" 
                 Width="74"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center" 
-                />
+                VerticalAlignment="Center"
+                Click="SelectButton_Click">
+            <Button.Style>
+                <Style TargetType="Button">
+                    <Setter Property="IsEnabled" Value="False"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
+                            <Setter Property="IsEnabled" Value="True"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
 
-
-        <!-- Row 2: Empty spacer across all columns -->
     </Grid>
-
-
 </UserControl>

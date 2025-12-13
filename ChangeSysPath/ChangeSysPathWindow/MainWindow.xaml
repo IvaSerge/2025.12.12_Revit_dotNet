@@ -8,6 +8,11 @@
         Title="Change Sys Path" Height="450" Width="400"
         MinWidth="450"
         MinHeight="400">
+
+    <Window.Resources>
+        <local:StringToBooleanConverter x:Key="StringToBooleanConverter"/>
+    </Window.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="55"/>
@@ -16,8 +21,18 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="2" VerticalAlignment="Top">
-            <local:SingleObjectControl x:Name="ObjectSelector" ControlTitle="Calculate single object"/>
-            <local:CalculateAllControl x:Name="CalculateAll"/>
+            <local:SingleObjectControl x:Name="ObjectSelector" 
+                                       ControlTitle="Calculate single object"
+                                       GroupName="ModeSelection"
+                                       IsRBEnabled="{Binding IsSingleObjectEnabled, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}"
+                                       InputText="{Binding ElementId, Mode=TwoWay}"/>
+
+            <!--<local:CalculateAllControl x:Name="CalculateAll"
+                                       GroupName="ModeSelection"
+                                       IsEnabled="{Binding CalculateAll, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}"
+                                       SetTrayParams="{Binding SetTrayParams, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}"
+                                       CheckHealth="{Binding CheckHealth, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}"
+                                       SetAllPaths="{Binding SetAllPaths, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}"/>-->
         </StackPanel>
 
 

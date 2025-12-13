@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows.Input;
 
 namespace ChangeSysPathWindow
@@ -7,10 +6,11 @@ namespace ChangeSysPathWindow
     public class MainWindowViewModel : INotifyPropertyChanged
     {
         private bool _calculateAllBool;
-        private string _elementId;
         private bool _setTrayParamsBool;
         private bool _setAllPathBool;
         private bool _checkHealthBool;
+        private string _isSingleObjectEnabled = "0"; // For SingleObjectControl RadioButton state
+        private string _elementId = string.Empty; // For SingleObjectControl TextBox input
 
         public bool OkWasPressed { get; private set; }
 
@@ -22,12 +22,6 @@ namespace ChangeSysPathWindow
                 _calculateAllBool = (value == "1");
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CalculateAll)));
             }
-        }
-
-        public string ElementId
-        {
-            get => _elementId;
-            set { _elementId = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("ElementId")); }
         }
 
         public string SetTrayParams
@@ -57,6 +51,26 @@ namespace ChangeSysPathWindow
             {
                 _checkHealthBool = (value == "1");
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CheckHealth)));
+            }
+        }
+
+        public string IsSingleObjectEnabled
+        {
+            get => _isSingleObjectEnabled;
+            set
+            {
+                _isSingleObjectEnabled = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSingleObjectEnabled)));
+            }
+        }
+
+        public string ElementId
+        {
+            get => _elementId;
+            set
+            {
+                _elementId = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ElementId)));
             }
         }
 
