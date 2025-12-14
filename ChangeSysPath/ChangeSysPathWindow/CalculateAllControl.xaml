@@ -6,7 +6,8 @@
              xmlns:local="clr-namespace:ChangeSysPathWindow"
              mc:Ignorable="d" 
              d:DesignHeight="85" d:DesignWidth="300">
-    <Grid>
+
+    <Grid PreviewMouseLeftButtonDown="Grid_PreviewMouseLeftButtonDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="5"/>
             <!-- Row 0: Placeholder -->
@@ -50,19 +51,51 @@
             <CheckBox x:Name="chkSetTrayParams"
                       Content="Set Tray Parameters"
                       Margin="0,0,0,5"
-                      IsChecked="{Binding SetTrayParams, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+                      IsChecked="{Binding SetTrayParams, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}">
+                <CheckBox.Style>
+                    <Style TargetType="CheckBox">
+                        <Setter Property="IsEnabled" Value="False"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
+                                <Setter Property="IsEnabled" Value="True"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </CheckBox.Style>
+            </CheckBox>
 
             <CheckBox x:Name="chkCheckHealth"
                       Content="Check Model Health"
                       Margin="0,0,0,5"
-                      IsChecked="{Binding CheckHealth, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+                      IsChecked="{Binding CheckHealth, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}">
+                <CheckBox.Style>
+                    <Style TargetType="CheckBox">
+                        <Setter Property="IsEnabled" Value="False"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
+                                <Setter Property="IsEnabled" Value="True"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </CheckBox.Style>
+            </CheckBox>
 
             <CheckBox x:Name="chkSetAllPaths"
-                       Content="Change All System Paths in Model"
+                      Content="Change All System Paths in Model"
                       Margin="0,0,0,5"
-                      IsChecked="{Binding SetAllPaths, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
-
+                      IsChecked="{Binding SetAllPath, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}">
+                <CheckBox.Style>
+                    <Style TargetType="CheckBox">
+                        <Setter Property="IsEnabled" Value="False"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
+                                <Setter Property="IsEnabled" Value="True"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </CheckBox.Style>
+            </CheckBox>
         </StackPanel>
-
+        
     </Grid>
 </UserControl>
