@@ -50,20 +50,32 @@
                  VerticalAlignment="Center" 
                  Margin="5,0,5,0" 
                  Text="{Binding InputText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+
             <TextBox.Style>
                 <Style TargetType="TextBox">
-                    <Setter Property="IsReadOnly" Value="True"/>
+                    <!-- Set text color to black for readability -->
+                    <Setter Property="Foreground" Value="Black"/>
                     <Setter Property="Background" Value="LightGray"/>
-                    <Setter Property="Foreground" Value="DarkGray"/>
+                    <!-- Default border to transparent or none when inactive -->
+                    <Setter Property="BorderBrush" Value="DarkGray"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                    <!-- Disable TextBox and hide cursor when RadioButton is not checked -->
+                    <Setter Property="IsEnabled" Value="False"/>
+                    <Setter Property="CaretBrush" Value="Transparent"/>
                     <Style.Triggers>
+                        <!-- When RadioButton is checked, enable TextBox and show border if desired -->
                         <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
-                            <Setter Property="IsReadOnly" Value="False"/>
+                            <Setter Property="IsEnabled" Value="True"/>
+                            <!-- Optional: Add a border color when active, e.g., gray or black -->
                             <Setter Property="Background" Value="White"/>
-                            <Setter Property="Foreground" Value="Black"/>
+                            <Setter Property="BorderBrush" Value="Gray"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="CaretBrush" Value="Black"/>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </TextBox.Style>
+
         </TextBox>
 
         <!-- Row 1, Column 3: Button -->

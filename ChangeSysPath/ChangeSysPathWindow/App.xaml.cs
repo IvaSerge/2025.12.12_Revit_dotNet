@@ -15,10 +15,11 @@ namespace ChangeSysPathWindow
             {
                 if (vm.OkWasPressed)
                 {
-                    string boqNumber = vm.CalculateAll;
-                    string boqRevision = vm.ElementId;
-                    string revitSeqNumber = vm.SetTrayParams;
-                    string revitBoqPhase = vm.SetAllPath;
+                    string CalculateAll = vm.CalculateAll;
+                    string ElementIdString = vm.ElementId;
+                    string SetTrayParams = vm.SetTrayParams;
+                    string SetAllPath = vm.SetAllPath;
+                    string CheckHealth = vm.CheckHealth;
                 }
             };
         }

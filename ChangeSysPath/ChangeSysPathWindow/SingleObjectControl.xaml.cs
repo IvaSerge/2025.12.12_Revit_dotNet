@@ -73,7 +73,18 @@ namespace ChangeSysPathWindow
             {
                 EnableRadioButton.IsChecked = true;
             }
-            // Let the event propagate (e.g., for TextBox focus)
+
+            // Find the TextBox in the control (assuming it's named 'InputTextBox')
+            var inputTextBox = FindName("InputTextBox") as TextBox;
+            if (inputTextBox != null)
+            {
+                // Set focus to the TextBox
+                inputTextBox.Focus();
+                // Move cursor to the end of the text
+                inputTextBox.CaretIndex = inputTextBox.Text.Length;
+            }
+
+            // Let the event propagate if needed (though not necessary for this case)
             e.Handled = false;
         }
 

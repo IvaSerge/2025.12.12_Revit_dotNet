@@ -32,6 +32,10 @@
                                        CheckHealth="{Binding CheckHealth, Mode=TwoWay}"/>
         </StackPanel>
 
-        <!-- OkCancelControl or other elements remain unchanged -->
+        <!-- OkCancelControl for OK and Cancel buttons -->
+        <local:OkCancelControl Grid.Row="3"
+                               OkCommand="{Binding OkCommand, RelativeSource={RelativeSource AncestorType=Window, Mode=FindAncestor}}"
+                               CancelCommand="{Binding CancelCommand, RelativeSource={RelativeSource AncestorType=Window, Mode=FindAncestor}}" 
+                               Margin="0,2,0,-2"/>
     </Grid>
 </Window>
