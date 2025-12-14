@@ -7,6 +7,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="85" d:DesignWidth="300">
 
+    <UserControl.Resources>
+        <local:StringToBooleanConverter x:Key="StringToBooleanConverter"/>
+    </UserControl.Resources>
+
     <Grid PreviewMouseLeftButtonDown="Grid_PreviewMouseLeftButtonDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="5"/>
@@ -51,7 +55,10 @@
             <CheckBox x:Name="chkSetTrayParams"
                       Content="Set Tray Parameters"
                       Margin="0,0,0,5"
-                      IsChecked="{Binding SetTrayParams, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}">
+                      IsChecked="{
+                            Binding SetTrayParams,
+                            RelativeSource={RelativeSource AncestorType=UserControl},
+                            Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Setter Property="IsEnabled" Value="False"/>
@@ -67,7 +74,11 @@
             <CheckBox x:Name="chkCheckHealth"
                       Content="Check Model Health"
                       Margin="0,0,0,5"
-                      IsChecked="{Binding CheckHealth, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}">
+                      IsChecked="{
+                                  Binding CheckHealth,
+                                  RelativeSource={RelativeSource AncestorType=UserControl},
+                                  Converter={StaticResource StringToBooleanConverter},
+                                  Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Setter Property="IsEnabled" Value="False"/>
@@ -83,7 +94,11 @@
             <CheckBox x:Name="chkSetAllPaths"
                       Content="Change All System Paths in Model"
                       Margin="0,0,0,5"
-                      IsChecked="{Binding SetAllPath, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}">
+                      IsChecked="{
+                                    Binding SetAllPath,
+                                    RelativeSource={RelativeSource AncestorType=UserControl},
+                                    Converter={StaticResource StringToBooleanConverter},
+                                    Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Setter Property="IsEnabled" Value="False"/>
@@ -96,6 +111,6 @@
                 </CheckBox.Style>
             </CheckBox>
         </StackPanel>
-        
+
     </Grid>
 </UserControl>
