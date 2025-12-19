@@ -84,14 +84,8 @@ namespace ChangeSysPathWindow
                 inputTextBox.CaretIndex = inputTextBox.Text.Length;
             }
 
-            // Let the event propagate if needed (though not necessary for this case)
+            // Let the event propagate
             e.Handled = false;
-        }
-
-        private void SelectButton_Click(object sender, RoutedEventArgs e)
-        {
-            // Raise the custom routed event when the Select button is clicked
-            RaiseEvent(new RoutedEventArgs(SelectButtonClickedEvent, this));
         }
     }
 }

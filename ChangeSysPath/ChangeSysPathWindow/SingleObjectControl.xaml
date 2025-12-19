@@ -15,27 +15,27 @@
             <!-- Row 2: Spacer -->
         </Grid.RowDefinitions>
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="5"/>
-                <!-- Left spacer -->
-                <ColumnDefinition Width="15"/>
-                <!-- RadioButton -->
-                <ColumnDefinition Width="*"/>
-                <!-- Placeholder or TextBox -->
-                <ColumnDefinition Width="75"/>
-                <!-- Button -->
-                <ColumnDefinition Width="5"/>
-                <!-- Spacer -->
-            </Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5"/>
+            <!-- Left spacer -->
+            <ColumnDefinition Width="15"/>
+            <!-- RadioButton -->
+            <ColumnDefinition Width="*"/>
+            <!-- Placeholder or TextBox -->
+            <ColumnDefinition Width="75"/>
+            <!-- Button -->
+            <ColumnDefinition Width="5"/>
+            <!-- Spacer -->
+        </Grid.ColumnDefinitions>
 
-            <!-- Row 0, Column 2: Placeholder Text -->
-            <TextBlock Grid.Row="0" Grid.Column="2"
+        <!-- Row 0, Column 2: Placeholder Text -->
+        <TextBlock Grid.Row="0" Grid.Column="2"
                    Text="{Binding ControlTitle, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue='Description'}"
                    Margin="5,0,5,0"
                    VerticalAlignment="Center"/>
 
-            <!-- Row 1, Column 1: RadioButton -->
-            <RadioButton x:Name="EnableRadioButton" 
+        <!-- Row 1, Column 1: RadioButton -->
+        <RadioButton x:Name="EnableRadioButton" 
                      Grid.Row="1"
                      Grid.Column="1"
                      HorizontalAlignment="Center"
@@ -50,7 +50,6 @@
                  VerticalAlignment="Center" 
                  Margin="5,0,5,0" 
                  Text="{Binding InputText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-
             <TextBox.Style>
                 <Style TargetType="TextBox">
                     <!-- Set text color to black for readability -->
@@ -75,7 +74,6 @@
                     </Style.Triggers>
                 </Style>
             </TextBox.Style>
-
         </TextBox>
 
         <!-- Row 1, Column 3: Button -->
@@ -87,7 +85,8 @@
                 Width="74"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Click="SelectButton_Click">
+                Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}">
             <Button.Style>
                 <Style TargetType="Button">
                     <Setter Property="IsEnabled" Value="False"/>
@@ -99,6 +98,5 @@
                 </Style>
             </Button.Style>
         </Button>
-
     </Grid>
 </UserControl>

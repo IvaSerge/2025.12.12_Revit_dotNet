@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 namespace ChangeSysPathWindow
@@ -9,11 +10,17 @@ namespace ChangeSysPathWindow
         private bool _setTrayParamsBool;
         private bool _setAllPathBool;
         private bool _checkHealthBool;
-        private string _isSingleObjectEnabled = "0"; // For SingleObjectControl RadioButton state
-        private string _elementId = string.Empty; // For SingleObjectControl TextBox input
+        private string _isSingleObjectEnabled; // For SingleObjectControl RadioButton state
+        private string _elementId; // For SingleObjectControl TextBox input
+        private bool _okWasPressed;
+        private bool _selectWasPressed;
 
-        public bool OkWasPressed { get; private set; }
+        // Commands for UI interaction
+        public ICommand OkCommand { get; }
+        public ICommand CancelCommand { get; }
+        public ICommand SelectCommand { get; }
 
+        // Propreties
         public string CalculateAll
         {
             get => _calculateAllBool ? "1" : "0";
@@ -74,16 +81,32 @@ namespace ChangeSysPathWindow
             }
         }
 
-        public ICommand OkCommand { get; }
-        public ICommand CancelCommand { get; }
+        public bool OkWasPressed
+        {
+            get => _okWasPressed;
+            set { _okWasPressed = value; OnPropertyChanged(); }
+        }
+
+        public bool SelectWasPressed
+        {
+            get => _selectWasPressed;
+            set { _selectWasPressed = value; OnPropertyChanged(); }
+        }
 
         public MainWindowViewModel()
         {
+            IsSingleObjectEnabled = "1"; // Default to SingleObjectControl active
+            CalculateAll = "0";
             OkWasPressed = false;
+            SelectWasPressed = false;
+
+            // Initialize commands
             OkCommand = new RelayCommand(OnOkExecute, CanOkExecute);
             CancelCommand = new RelayCommand(OnCancelExecute, CanCancelExecute);
+            SelectCommand = new RelayCommand(OnSelectExecute, CanSelectExecute);
         }
 
+        // Command implementations
         private void OnOkExecute(object parameter)
         {
             OkWasPressed = true;
@@ -98,6 +121,7 @@ namespace ChangeSysPathWindow
         private void OnCancelExecute(object parameter)
         {
             OkWasPressed = false;
+            SelectWasPressed = false; // Reset select state on cancel
             if (parameter is MainWindow window)
             {
                 window.Close();
@@ -105,6 +129,24 @@ namespace ChangeSysPathWindow
         }
 
         private bool CanCancelExecute(object parameter) => true;
+
+        private void OnSelectExecute(object parameter)
+        {
+            SelectWasPressed = true;
+            if (parameter is MainWindow window)
+            {
+                window.Close();
+            }
+        }
+
+        private bool CanSelectExecute(object parameter) => IsSingleObjectEnabled == "1"; // Enable Select only if SingleObjectControl is active
+
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+
 
         public event PropertyChangedEventHandler PropertyChanged;
     }
