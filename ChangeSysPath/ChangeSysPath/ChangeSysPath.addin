@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Text>ChangeSysPath</Text>
+    <Assembly>ChangeSysPath\ChangeSysPath.dll</Assembly>
+    <FullClassName>ChangeSysPath.Command</FullClassName>
+    <ClientId>27117d99-bb29-4635-8c51-f46c5b4dbf9a</ClientId>
+    <VendorId>SI</VendorId>
+  </AddIn>
+</RevitAddIns>
