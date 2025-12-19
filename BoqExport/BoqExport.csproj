@@ -58,10 +58,9 @@
 	  </Reference>
 	</ItemGroup>
 	<PropertyGroup>
-		<PostBuildEvent>
-			setlocal
-			call "$(MSBuildProjectDirectory)\PostBuild.cmd"
-			endlocal</PostBuildEvent>
+		<PostBuildEvent>setlocal
+call "$(MSBuildProjectDirectory)\PostBuild.cmd"
+endlocal</PostBuildEvent>
 
 	<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
