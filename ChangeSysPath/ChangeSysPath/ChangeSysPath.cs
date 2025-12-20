@@ -4,6 +4,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
+using ChangeSysPath.Revit;
 using ChangeSysPath.ViewModel;
 using ChangeSysPathWindow;
 using System;
@@ -143,7 +144,8 @@ namespace ChangeSysPath
                         shouldReopen = true; // Continue loop, reopen after selection
 
                         // Perform object selection in Revit
-                        PerformObjectSelection(uidoc); // Placeholder for selection logic
+                        string selectionResult = ObjectSelector.SelectSingleObject(uidoc);
+                        _savedViewModelState.ElementId = selectionResult;
                     }
                     else
                     {
@@ -160,31 +162,6 @@ namespace ChangeSysPath
                 TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
                 message = ex.Message;
                 return Result.Failed;
-            }
-        }
-
-        // Placeholder method for object selection in Revit after Select is pressed
-        private void PerformObjectSelection(UIDocument uidoc)
-        {
-            try
-            {
-                Autodesk.Revit.UI.Selection.Selection selection = uidoc.Selection;
-                // Clear any existing selection
-                selection.SetElementIds(new System.Collections.Generic.List<ElementId>());
-
-                TaskDialog.Show("Select Object", "Please select an object in Revit.");
-                // Reference selectedRef = selection.PickObject(Autodesk.Revit.UI.Selection.ObjectType.Element, "Select an element");
-                // if (selectedRef != null) { Update _savedViewModelState.ElementId with selected element ID }
-
-                // For now, simulate selection by resetting ElementId (as in prior logic)
-                if (_savedViewModelState != null)
-                {
-                    _savedViewModelState.ElementId = "SelectWasPressed"; // Update as needed after real selection
-                }
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("Selection Error", $"Failed to perform selection: {ex.Message}");
             }
         }
     }
