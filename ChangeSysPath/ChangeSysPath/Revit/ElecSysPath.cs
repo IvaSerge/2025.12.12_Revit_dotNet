@@ -70,13 +70,33 @@ namespace ChangeSysPath.Revit
             elecSystemsList = ElementGetter.GetElSysByElemIdStr(elementIdStr, doc);
 
             List<ElSys> elSysObjectsList = new List<ElSys>();
+            List<string> sysTrayNames = new List<string>();
             foreach (ElectricalSystem elecSystem in elecSystemsList)
             {
                 ElSys elSysObject = new ElSys(elecSystem);
-                List<string> sysTrayNames = elSysObject.GetTrayIds();
+                sysTrayNames = elSysObject.GetTrayIds();
                 if (sysTrayNames == null) { continue; }
 
+                /// Create system net by system name
+                foreach (string sysTrayName in sysTrayNames)
+                {
+                    /// Check if net exists
+                    Dictionary<string, TrayNet> allTrayNets = TrayNet.TrayNets;
+                    if (allTrayNets != null && allTrayNets.ContainsKey(sysTrayName))
+                    {
+                        continue;
+                    }
+                    else
+                    {
+                        TrayNet newTrayNet = new TrayNet(sysTrayName);
+                        TrayNet.TrayNets.Add(sysTrayName, newTrayNet);
+                    }
+
+                }
+
             }
+
+
         }
 
 
