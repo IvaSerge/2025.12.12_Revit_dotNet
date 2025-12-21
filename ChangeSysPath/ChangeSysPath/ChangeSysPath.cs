@@ -125,8 +125,7 @@ namespace ChangeSysPath
                         shouldReopen = false; // Stop loop, proceed to main logic
 
                         // Main logic
-                        // Add your main logic here as needed
-                        // Example placeholder for main logic
+                        ElecSysPath.ExecuteLogic(vm, doc);
                         TaskDialog.Show("Main Logic", "Main logic executed after OK.");
                     }
                     else if (vm.SelectWasPressed)
