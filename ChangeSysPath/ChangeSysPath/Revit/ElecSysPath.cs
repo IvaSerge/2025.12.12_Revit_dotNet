@@ -69,6 +69,7 @@ namespace ChangeSysPath.Revit
             var elecSystemsList = new List<ElectricalSystem>();
             elecSystemsList = ElementGetter.GetElSysByElemIdStr(elementIdStr, doc);
 
+            TrayNet.doc = doc;
             List<ElSys> elSysObjectsList = new List<ElSys>();
             List<string> sysTrayNames = new List<string>();
             foreach (ElectricalSystem elecSystem in elecSystemsList)
@@ -89,6 +90,7 @@ namespace ChangeSysPath.Revit
                     else
                     {
                         TrayNet newTrayNet = new TrayNet(sysTrayName);
+                        newTrayNet.GetTrayRelations();
                         TrayNet.TrayNets.Add(sysTrayName, newTrayNet);
                     }
 
