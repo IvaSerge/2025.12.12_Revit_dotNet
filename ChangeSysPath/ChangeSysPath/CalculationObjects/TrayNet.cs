@@ -1,11 +1,5 @@
 ﻿using Autodesk.Revit.DB;
-using Autodesk.Revit.DB.Architecture;
 using ElementGetter;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 
 namespace ChangeSysPath.CalculationObjects
@@ -22,6 +16,7 @@ namespace ChangeSysPath.CalculationObjects
 
         public string NetName;
         public Dictionary<ElementId, Autodesk.Revit.DB.Element> rvtInstances { get; set; } = new Dictionary<ElementId, Element>();
+        public Graph NetGraph;
 
         public TrayNet(string netName)
         {
@@ -40,14 +35,10 @@ namespace ChangeSysPath.CalculationObjects
         /// relation_list: list of pairs
         /// </returns>
         /// </summary>
-
         public void GetTrayRelations()
         {
             /// Get all elements that contain NetName
             /// Checking if all elements != elements checked
-
-
- 
             string netName = this.NetName;
             Document doc = TrayNet.doc;
             List<Tuple<string, string>> netLinks = new List<Tuple<string, string>> ();
@@ -123,7 +114,9 @@ namespace ChangeSysPath.CalculationObjects
                 throw new Exception($"Not all elements have correct \"Cable Tray ID\". Check: {netName}");
             }
 
-                /// Create Graph based by relations
+            /// Create Graph based by relations
+            this.NetGraph = new Graph(netLinks);
+
         }
 
         /// <summary>
