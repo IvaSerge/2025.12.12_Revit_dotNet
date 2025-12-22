@@ -82,8 +82,7 @@ namespace ChangeSysPath.Revit
                 foreach (string sysTrayName in sysTrayNames)
                 {
                     /// Check if net exists
-                    Dictionary<string, TrayNet> allTrayNets = TrayNet.TrayNets;
-                    if (allTrayNets != null && allTrayNets.ContainsKey(sysTrayName))
+                    if (TrayNet.TrayNets != null && TrayNet.TrayNets.ContainsKey(sysTrayName) == true)
                     {
                         continue;
                     }
@@ -93,12 +92,8 @@ namespace ChangeSysPath.Revit
                         newTrayNet.GetTrayRelations();
                         TrayNet.TrayNets.Add(sysTrayName, newTrayNet);
                     }
-
                 }
-
             }
-
-
         }
 
 
