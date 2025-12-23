@@ -7,13 +7,14 @@ namespace ChangeSysPath.CalculationObjects
     {
         public ElectricalSystem RvtElSys { get; set; }
         public List<FamilyInstance> SortedCiruitElements { get; set; }
-        public string rvtIdString { get; set; }
+        public FamilyInstance RvtBoard { get; set; }
 
         public ElSys(ElectricalSystem rvtElSys)
         {
             // Initialize the instance variable with the provided rvtElSys
             this.RvtElSys = rvtElSys;
-            this.rvtIdString = rvtElSys.Id.ToString();
+            this.RvtBoard = rvtElSys.BaseEquipment;
+            this.GetSortedElements();
         }
 
         /// <summary>
@@ -37,6 +38,137 @@ namespace ChangeSysPath.CalculationObjects
 
             else { return null; }
 
+        }
+
+        /// <summary>
+        /// Sorts the elements of the electrical system by nearest distance starting from the base equipment.
+        /// Pre-calculates connector origins for performance optimization.
+        /// </summary>
+        /// <returns>A sorted List<Element> starting with the base equipment.</returns>
+        private void GetSortedElements()
+        {
+            // Initialize list of unsorted elements
+            List<FamilyInstance> unsortedMembers = this.RvtElSys.Elements.OfType<FamilyInstance>().ToList();
+
+            // If only one element and board, no sorting needed.
+            if (unsortedMembers.Count == 1)
+            {
+                this.SortedCiruitElements = unsortedMembers;
+                return;
+            }
+
+            // Pre-calculate connector origins for all elements including board
+            var connectorOrigins = new Dictionary<Element, XYZ>();
+            if (this.RvtBoard != null)
+            {
+                connectorOrigins[this.RvtBoard] = FindConnectorOrigin(this.RvtBoard);
+            }
+            foreach (var elem in unsortedMembers)
+            {
+                connectorOrigins[elem] = FindConnectorOrigin(elem);
+            }
+
+            /// Initialise SortedList. First element is Board
+            List<FamilyInstance> sortedList = [this.RvtBoard];
+
+            // Process unsorted elements to build sorted list by nearest neighbor
+            var remaining = new HashSet<Element>(unsortedMembers);
+            while (remaining.Count > 0)
+            {
+                FamilyInstance lastSorted = sortedList[sortedList.Count - 1];
+                FamilyInstance nearest = null;
+                double minDistance = double.MaxValue;
+
+                // Find the nearest element to the last sorted element using pre-calculated origins
+                foreach (FamilyInstance candidate in remaining)
+                {
+                    double dist = GetDistance(lastSorted, candidate, connectorOrigins);
+                    if (dist < minDistance)
+                    {
+                        minDistance = dist;
+                        nearest = candidate;
+                    }
+                }
+
+                if (nearest != null)
+                {
+                    sortedList.Add(nearest);
+                    remaining.Remove(nearest);
+                }
+                else
+                {
+                    // If no nearest found (unlikely), break to avoid infinite loop
+                    break;
+                }
+            }
+
+            this.SortedCiruitElements = sortedList;
+            return;
+        }
+
+        /// <summary>
+        /// Calculates the distance between two elements using pre-calculated connector origins.
+        /// </summary>
+        /// <param name="startInst">The starting element.</param>
+        /// <param name="checkInst">The element to check distance to.</param>
+        /// <param name="connectorOrigins">Dictionary of pre-calculated connector origins.</param>
+        /// <returns>The distance between connector origins, or double.MaxValue if connectors are not found.</returns>
+        private double GetDistance(Element startInst, Element checkInst, Dictionary<Element, XYZ> connectorOrigins)
+        {
+            XYZ startPoint = connectorOrigins.ContainsKey(startInst) ? connectorOrigins[startInst] : null;
+            XYZ nextPoint = connectorOrigins.ContainsKey(checkInst) ? connectorOrigins[checkInst] : null;
+            if (startPoint != null && nextPoint != null)
+            {
+                return startPoint.DistanceTo(nextPoint);
+            }
+            return double.MaxValue; // Return a large value if connectors aren't found
+        }
+
+        /// <summary>
+        /// Finds the origin point of the relevant electrical connector for an element.
+        /// </summary>
+        /// <param name="inst">The element to find the connector for.</param>
+        /// <returns>The XYZ origin of the connector, or null if not found.</returns>
+        private XYZ FindConnectorOrigin(FamilyInstance inst)
+        {
+
+            // Handle Electrical Equipment separately
+            if (inst.Category.Id == new ElementId(BuiltInCategory.OST_ElectricalEquipment))
+            {
+                foreach (Connector con in inst.MEPModel.ConnectorManager.Connectors)
+                {
+                    if (con.Domain == Domain.DomainElectrical)
+                    {
+                        return con.Origin;
+                    }
+                }
+            }
+
+            // Handle other elements
+            ElementId circuitCategoryId = new ElementId(BuiltInCategory.OST_ElectricalCircuit);
+            foreach (Connector connector in inst.MEPModel.ConnectorManager.Connectors)
+            {
+                if (connector.ConnectorType != ConnectorType.Logical)
+                {
+                    ConnectorSet refConnectors = connector.AllRefs;
+                    if (refConnectors != null && refConnectors.Size > 0)
+                    {
+                        var owners = new List<ElementId>();
+                        foreach (Connector refCon in refConnectors)
+                        {
+                            if (refCon.Owner.Category.Id == circuitCategoryId) // OST_ElectricalCircuit
+                            {
+                                owners.Add(refCon.Owner.Id);
+                            }
+                        }
+                        if (owners.Contains(this.RvtElSys.Id))
+                        {
+                            return connector.Origin;
+                        }
+                    }
+                }
+            }
+            return null;
         }
     }
 }
