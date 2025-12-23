@@ -8,13 +8,60 @@ namespace ChangeSysPath.CalculationObjects
         public ElectricalSystem RvtElSys { get; set; }
         public List<FamilyInstance> SortedCiruitElements { get; set; }
         public FamilyInstance RvtBoard { get; set; }
+        public string[] NetNamesList { get; private set; }
 
         public ElSys(ElectricalSystem rvtElSys)
         {
             // Initialize the instance variable with the provided rvtElSys
             this.RvtElSys = rvtElSys;
             this.RvtBoard = rvtElSys.BaseEquipment;
+            this.GetTrayIds();
             this.GetSortedElements();
+        }
+
+        /// <summary>
+        /// Search for cable tryas, that cabel pulled through
+        /// </summary>
+        public void FindTrayRuns()
+        {
+            XYZ elSysTrayStart = this.FindConnectorOrigin(this.SortedCiruitElements[0]); // Electrical panel as starting point
+            XYZ elSysTrayEnd = this.FindConnectorOrigin(this.SortedCiruitElements[1]); // First cirtuit Elemet as end of trays run
+            string[] routNames = this.NetNamesList;
+
+
+            /// Find nets by List of names
+            Queue<TrayNet> sysNets = new Queue<TrayNet>();
+            foreach (string routName in routNames)
+            {
+                sysNets.Enqueue(TrayNet.TrayNets[routName]);
+            }
+
+            XYZ startPoint = elSysTrayStart;
+            XYZ endPoint = null;
+            while (sysNets.Count > 0)
+            {
+                TrayNet currentNet = sysNets.Dequeue();
+                /// Check if there is next object
+                if (sysNets.TryPeek(out TrayNet nextNet))
+                {
+                    /// Find connection point between currentNet and nextNet
+                    endPoint = elSysTrayEnd;
+                }
+
+                /// No next trayNet found
+                else
+                {
+                    endPoint = elSysTrayEnd;
+                }
+
+                Element[] StartEndPair = currentNet.GetInOutElements(startPoint, endPoint);
+
+            }
+
+
+
+
+            return;
         }
 
         /// <summary>
@@ -22,7 +69,7 @@ namespace ChangeSysPath.CalculationObjects
         /// The parameter value is expected to be a string of tray IDs separated by '-' (e.g., "tray1-tray2-tray3").
         /// </summary>
         /// <returns>A List<string> containing the individual tray IDs. Returns an empty list if the parameter is null or empty.</returns>
-        public List<string> GetTrayIds()
+        private void GetTrayIds()
         {
             List<string> splitedTrayIds = new List<string>();
             ElectricalSystem elSys = this.RvtElSys;
@@ -33,10 +80,10 @@ namespace ChangeSysPath.CalculationObjects
                 splitedTrayIds = trayIdsString.Split('-').ToList();
                 splitedTrayIds = splitedTrayIds.Select(id => id.Trim()).Where(id => !string.IsNullOrEmpty(id)).ToList();
 
-                return splitedTrayIds;
-            }
+                this.NetNamesList = splitedTrayIds.ToArray();
 
-            else { return null; }
+                return;
+            }
 
         }
 
@@ -170,5 +217,7 @@ namespace ChangeSysPath.CalculationObjects
             }
             return null;
         }
+
+
     }
 }

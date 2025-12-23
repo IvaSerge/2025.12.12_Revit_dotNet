@@ -65,15 +65,17 @@ namespace ChangeSysPath.Revit
 
             TrayNet.doc = doc;
             List<ElSys> elSysObjectsList = new List<ElSys>();
-            List<string> sysTrayNames = new List<string>();
+
+
+            Queue<TrayNet> sysTrayNets = new Queue<TrayNet>();
+
             foreach (ElectricalSystem elecSystem in elecSystemsList)
             {
                 ElSys elSysObject = new ElSys(elecSystem);
-                sysTrayNames = elSysObject.GetTrayIds();
-                if (sysTrayNames == null) { continue; }
+                if (elSysObject.NetNamesList == null) { continue; }
 
                 /// Create system net by system name
-                foreach (string sysTrayName in sysTrayNames)
+                foreach (string sysTrayName in elSysObject.NetNamesList)
                 {
                     /// Check if net exists
                     if (TrayNet.TrayNets != null && TrayNet.TrayNets.ContainsKey(sysTrayName) == true)
@@ -87,9 +89,10 @@ namespace ChangeSysPath.Revit
                         TrayNet.TrayNets.Add(sysTrayName, newTrayNet);
                     }
                 }
+
+                elSysObject.FindTrayRuns();
             }
         }
-
 
         /// <summary>
         /// Retrieves all paths and points for calculation. (Dummy method)

@@ -1,5 +1,7 @@
 ﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Electrical;
 using ElementGetter;
+using System.Net;
 
 
 namespace ChangeSysPath.CalculationObjects
@@ -11,12 +13,13 @@ namespace ChangeSysPath.CalculationObjects
     /// </summary>
     internal class TrayNet
     {
-        public static Dictionary<string, TrayNet> TrayNets { get; set; } = new Dictionary<string, TrayNet>();
         public static Document doc;
 
-        public string NetName;
-        public Dictionary<ElementId, Autodesk.Revit.DB.Element> rvtInstances { get; set; } = new Dictionary<ElementId, Element>();
         public Graph NetGraph;
+
+        public string NetName;
+        public Dictionary<ElementId, Element> rvtInstances { get; set; } = new Dictionary<ElementId, Element>();
+        public static Dictionary<string, TrayNet> TrayNets { get; set; } = new Dictionary<string, TrayNet>();
 
         public TrayNet(string netName)
         {
@@ -117,6 +120,60 @@ namespace ChangeSysPath.CalculationObjects
             /// Create Graph based by relations
             this.NetGraph = new Graph(netLinks);
 
+        }
+
+        /// <summary>
+        /// Finds the nearest tray or fitting elements to the specified start and end points.
+        /// </summary>
+        /// <param name="startPoint">The nearest start point for tray run.</param>
+        /// <param name="endPoint">The nearest end point for tray run.</param>
+        /// <returns>An array of two Elements representing the nearest tray elements to the start and end points.</returns>
+        public Element[] GetInOutElements(XYZ startPoint, XYZ endPoint)
+        {
+            List<Element> elements = this.rvtInstances.Values.ToList();
+            var nearestElements = new List<Element>(new Element[2]); // Pre-allocate for start and end
+            var traysCategory = new ElementId(BuiltInCategory.OST_CableTray);
+            var fittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
+            XYZ[] points = { startPoint, endPoint };
+
+            for (int i = 0; i < points.Length; i++)
+            {
+                XYZ point = points[i];
+                Element nearestElement = null;
+                double minDistance = double.MaxValue;
+
+                foreach (Element elem in elements)
+                {
+
+                    // Determine location point based on category
+                    XYZ locationPoint = null;
+                    if (elem.Category.Id == traysCategory && 
+                        elem.Location is LocationCurve locCurve &&
+                        locCurve.Curve is Line line)
+
+                    {
+                        locationPoint = line.Origin;
+                    }
+
+                    else if (elem.Category.Id == fittingCategory && elem.Location is LocationPoint locPoint)
+                    {
+                        locationPoint = locPoint.Point;
+                    }
+
+                    // Calculate distance
+                    double distance = point.DistanceTo(locationPoint);
+                    if (distance < minDistance)
+                    {
+                        minDistance = distance;
+                        nearestElement = elem;
+                    }
+                }
+
+                // Assign the nearest element for this point (start or end)
+                nearestElements[i] = nearestElement;
+            }
+
+            return nearestElements.ToArray();
         }
 
         /// <summary>
