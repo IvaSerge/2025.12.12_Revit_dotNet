@@ -85,7 +85,6 @@ namespace ChangeSysPath.Revit
                     else
                     {
                         TrayNet newTrayNet = new TrayNet(sysTrayName);
-                        newTrayNet.GetTrayRelations();
                         TrayNet.TrayNets.Add(sysTrayName, newTrayNet);
                     }
                 }

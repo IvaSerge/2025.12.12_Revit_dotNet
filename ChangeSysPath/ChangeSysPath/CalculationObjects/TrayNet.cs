@@ -14,16 +14,19 @@ namespace ChangeSysPath.CalculationObjects
     internal class TrayNet
     {
         public static Document doc;
-
-        public Graph NetGraph;
-
-        public string NetName;
-        public Dictionary<ElementId, Element> rvtInstances { get; set; } = new Dictionary<ElementId, Element>();
+        private static ElementId traysCategory = new ElementId(BuiltInCategory.OST_CableTray);
+        private static ElementId fittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
         public static Dictionary<string, TrayNet> TrayNets { get; set; } = new Dictionary<string, TrayNet>();
+        public Graph NetGraph { get; private set; }
+        public string NetName { get; }
+        public Dictionary<ElementId, Tuple<Element, XYZ[]>> rvtInstances { get; set; } = new Dictionary<ElementId, Tuple<Element, XYZ[]>>();
+        public XYZ[] pointsOfNet { get; private set; }
 
         public TrayNet(string netName)
         {
             this.NetName = netName;
+            this.GetTrayRelations();
+            this.GetAllPointsOfNet();
         }
 
         /// <summary>
@@ -38,7 +41,7 @@ namespace ChangeSysPath.CalculationObjects
         /// relation_list: list of pairs
         /// </returns>
         /// </summary>
-        public void GetTrayRelations()
+        private void GetTrayRelations()
         {
             /// Get all elements that contain NetName
             /// Checking if all elements != elements checked
@@ -65,7 +68,8 @@ namespace ChangeSysPath.CalculationObjects
             foreach (Element rvtElement in traysFittingsByName)
             {
                 ElementId rvtElementId = rvtElement.Id;
-                this.rvtInstances.Add(rvtElementId, rvtElement);
+                XYZ[] rvtElemLocation = GetLocationPoint(rvtElement);
+                this.rvtInstances.Add(rvtElementId, new Tuple<Element, XYZ[]>( rvtElement, rvtElemLocation ));
             };
 
             List<ElementId> checkedIds = new List<ElementId>();
@@ -119,61 +123,71 @@ namespace ChangeSysPath.CalculationObjects
 
             /// Create Graph based by relations
             this.NetGraph = new Graph(netLinks);
+        }
+
+        /// <summary>
+        /// Finds the nearest tray or fitting element to the specified start point.
+        /// </summary>
+        /// <param name="startPoint">The nearest start point for tray run.</param>
+        public Element GetNearestElementByPoint(XYZ startPoint)
+        {
+            Tuple<Element, XYZ[]>[] elemPointList = this.rvtInstances.Values.ToArray();
+            double minDistance = double.MaxValue;
+
+            Element nearestElement = null;
+
+            foreach (Tuple<Element, XYZ[]> tpl in elemPointList)
+            {
+                XYZ[] locationPoints = tpl.Item2;
+                /// Get distance by location points. If there are several location points - get minimal
+                foreach (XYZ locationPnt in locationPoints)
+                {
+
+                    double currentDistance = startPoint.DistanceTo(locationPnt);
+                    if ( currentDistance == 0 )
+                    {
+                        return nearestElement = tpl.Item1;
+                    }
+                    else if (currentDistance < minDistance)
+                    {
+                        minDistance = currentDistance;
+                        nearestElement = tpl.Item1;
+                    }
+                }
+            }
+
+            return nearestElement;
 
         }
 
         /// <summary>
-        /// Finds the nearest tray or fitting elements to the specified start and end points.
+        /// Finds the nearest point and associated element in the next network from any point of any element in the current network.
         /// </summary>
-        /// <param name="startPoint">The nearest start point for tray run.</param>
-        /// <param name="endPoint">The nearest end point for tray run.</param>
-        /// <returns>An array of two Elements representing the nearest tray elements to the start and end points.</returns>
-        public Element[] GetInOutElements(XYZ startPoint, XYZ endPoint)
+        /// <param name="nextNet">The next TrayNet to search for the nearest point.</param>
+        /// <returns>A tuple containing the XYZ location of the nearest point in nextNet and the associated Element, or (null, null) if no valid points are found.</returns>
+        public XYZ FindNearestPointToNextNet(TrayNet nextNet)
         {
-            List<Element> elements = this.rvtInstances.Values.ToList();
-            var nearestElements = new List<Element>(new Element[2]); // Pre-allocate for start and end
-            var traysCategory = new ElementId(BuiltInCategory.OST_CableTray);
-            var fittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
-            XYZ[] points = { startPoint, endPoint };
+            XYZ nearestPoint = null;
+            double minDistance = double.MaxValue;
 
-            for (int i = 0; i < points.Length; i++)
+            // Extract precomputed locations for current and next networks
+            var currentPoints = this.pointsOfNet;
+            var nextPoints = nextNet.pointsOfNet;
+
+            foreach (XYZ currentPoint in currentPoints)
             {
-                XYZ point = points[i];
-                Element nearestElement = null;
-                double minDistance = double.MaxValue;
 
-                foreach (Element elem in elements)
+                foreach (XYZ nextPoint in nextPoints)
                 {
-
-                    // Determine location point based on category
-                    XYZ locationPoint = null;
-                    if (elem.Category.Id == traysCategory && 
-                        elem.Location is LocationCurve locCurve &&
-                        locCurve.Curve is Line line)
-
+                    double currentDistance = nextPoint.DistanceTo(currentPoint);
+                    if (currentDistance < minDistance)
                     {
-                        locationPoint = line.Origin;
-                    }
-
-                    else if (elem.Category.Id == fittingCategory && elem.Location is LocationPoint locPoint)
-                    {
-                        locationPoint = locPoint.Point;
-                    }
-
-                    // Calculate distance
-                    double distance = point.DistanceTo(locationPoint);
-                    if (distance < minDistance)
-                    {
-                        minDistance = distance;
-                        nearestElement = elem;
+                        minDistance = currentDistance;
+                        nearestPoint = nextPoint;
                     }
                 }
-
-                // Assign the nearest element for this point (start or end)
-                nearestElements[i] = nearestElement;
             }
-
-            return nearestElements.ToArray();
+            return (nearestPoint);
         }
 
         /// <summary>
@@ -216,6 +230,40 @@ namespace ChangeSysPath.CalculationObjects
 
             if (allTrayLinks.Count == 0) { return null; }
             else { return allTrayLinks; }
+        }
+
+        /// <summary>
+        /// Extracts the location point of an element based on its category.
+        /// </summary>
+        /// <param name="elem">The element to get the location point for.</param>
+        /// <param name="traysCategory">The ElementId for OST_CableTray.</param>
+        /// <param name="fittingCategory">The ElementId for OST_CableTrayFitting.</param>
+        /// <returns>The XYZ location point, or null if not determinable.</returns>
+        private XYZ[] GetLocationPoint(Element elem)
+        {
+            ElementId traysCategory = TrayNet.traysCategory;
+            ElementId fittingCategory = TrayNet.fittingCategory;
+
+
+            if (elem.Category.Id == traysCategory && elem.Location is LocationCurve locCurve && locCurve.Curve is Line line)
+            {
+                XYZ startPnt = line.GetEndPoint(0);
+                XYZ endPnt = line.GetEndPoint(1);
+                return new XYZ[] { startPnt, endPnt };
+            }
+            else if (elem.Category.Id == fittingCategory && elem.Location is LocationPoint locPoint)
+            {
+                return new XYZ[]{ locPoint.Point };
+            }
+            return null;
+        }
+
+        private void GetAllPointsOfNet()
+        {
+            this.pointsOfNet = this.rvtInstances.Values
+                .Select(tuple => tuple.Item2) // Extract XYZ[] from each tuple
+                .SelectMany(points => points) // Flatten the arrays into a single sequence
+                .ToArray(); // Convert to XYZ[] array
         }
     }
 }

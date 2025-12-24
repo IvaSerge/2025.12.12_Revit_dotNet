@@ -27,6 +27,7 @@ namespace ChangeSysPath.CalculationObjects
             XYZ elSysTrayStart = this.FindConnectorOrigin(this.SortedCiruitElements[0]); // Electrical panel as starting point
             XYZ elSysTrayEnd = this.FindConnectorOrigin(this.SortedCiruitElements[1]); // First cirtuit Elemet as end of trays run
             string[] routNames = this.NetNamesList;
+            var trayRun = new List<Element>();
 
 
             /// Find nets by List of names
@@ -45,7 +46,7 @@ namespace ChangeSysPath.CalculationObjects
                 if (sysNets.TryPeek(out TrayNet nextNet))
                 {
                     /// Find connection point between currentNet and nextNet
-                    endPoint = elSysTrayEnd;
+                    endPoint = currentNet.FindNearestPointToNextNet(nextNet);
                 }
 
                 /// No next trayNet found
@@ -54,12 +55,29 @@ namespace ChangeSysPath.CalculationObjects
                     endPoint = elSysTrayEnd;
                 }
 
-                Element[] StartEndPair = currentNet.GetInOutElements(startPoint, endPoint);
+                Element startElement = currentNet.GetNearestElementByPoint(startPoint);
+                Element endElement = currentNet.GetNearestElementByPoint(endPoint);
 
+                /// It is only one element
+                if ( startElement == endElement)
+                { 
+                    trayRun.Add(startElement);
+                }
+
+                /// Else - serach path in graph
+                else
+                {
+                    List<string> pathId = currentNet.NetGraph.FindShortestPath(startElement.Id.ToString(), endElement.Id.ToString());
+                    List<Element>runAlongCurrentNet = new List<Element>();
+                    foreach (string idString in  pathId)
+                    {
+                        Element trayElement = currentNet.rvtInstances[new ElementId(Int64.Parse(idString))].Item1;
+                        trayRun.Add(trayElement);
+                    }
+                }
+
+                startPoint = endPoint;
             }
-
-
-
 
             return;
         }
@@ -217,6 +235,7 @@ namespace ChangeSysPath.CalculationObjects
             }
             return null;
         }
+
 
 
     }
