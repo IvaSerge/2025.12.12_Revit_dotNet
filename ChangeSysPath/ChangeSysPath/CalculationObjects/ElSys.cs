@@ -27,7 +27,8 @@ namespace ChangeSysPath.CalculationObjects
             XYZ elSysTrayStart = this.FindConnectorOrigin(this.SortedCiruitElements[0]); // Electrical panel as starting point
             XYZ elSysTrayEnd = this.FindConnectorOrigin(this.SortedCiruitElements[1]); // First cirtuit Elemet as end of trays run
             string[] routNames = this.NetNamesList;
-            var trayRun = new List<Element>();
+            var trayRun = new List<XYZ[]>();
+            var allRuns = new List<List<XYZ[]>>();
 
 
             /// Find nets by List of names
@@ -61,7 +62,8 @@ namespace ChangeSysPath.CalculationObjects
                 /// It is only one element
                 if ( startElement == endElement)
                 { 
-                    trayRun.Add(startElement);
+                    XYZ[] elemetPoints = TrayNet.GetLocationPoint(startElement);
+                    trayRun.Add(elemetPoints);
                 }
 
                 /// Else - serach path in graph
@@ -72,9 +74,13 @@ namespace ChangeSysPath.CalculationObjects
                     foreach (string idString in  pathId)
                     {
                         Element trayElement = currentNet.rvtInstances[new ElementId(Int64.Parse(idString))].Item1;
-                        trayRun.Add(trayElement);
+                        XYZ[] elemetPoints = TrayNet.GetLocationPoint(trayElement);
+                        trayRun.Add(elemetPoints);
                     }
                 }
+
+                allRuns.Add(trayRun);
+                trayRun = new List<XYZ[]>();
 
                 startPoint = endPoint;
             }
