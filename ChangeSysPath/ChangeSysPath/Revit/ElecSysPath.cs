@@ -89,8 +89,8 @@ namespace ChangeSysPath.Revit
                     }
                 }
 
-                elSysObject.FindTrayRuns();
-                
+                //XYZ[] startPoint = TrayNet.GetLocationPoint(elecSystem.BaseEquipment);
+                XYZ[] pathSys = elSysObject.GetPathPoints();
 
             }
         }

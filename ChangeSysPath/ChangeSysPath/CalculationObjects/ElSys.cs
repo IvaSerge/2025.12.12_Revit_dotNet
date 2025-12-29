@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
+using System.Reflection.Metadata.Ecma335;
 
 namespace ChangeSysPath.CalculationObjects
 {
@@ -20,9 +21,39 @@ namespace ChangeSysPath.CalculationObjects
         }
 
         /// <summary>
+        /// Creates a list of XYZ as path of the net
+        /// </summary>
+        public XYZ[] GetPathPoints()
+        {
+            var allSysNets = new List<List<XYZ[]>>();
+            XYZ[] startPoint = [this.FindConnectorOrigin(this.SortedCiruitElements.First())];
+
+            var startPointList = new List<XYZ[]>();
+            startPointList.Add(startPoint);
+
+            List<List<XYZ[]>> netPoints = FindTrayRuns();
+
+            var elementPoints = new List<XYZ[]>();
+            foreach (FamilyInstance elem in this.SortedCiruitElements.Skip(1))
+            {
+                XYZ[] insertPoint = [this.FindConnectorOrigin(elem)];
+                elementPoints.Add(insertPoint);
+            }
+
+            allSysNets.Add(startPointList);
+            allSysNets.AddRange(netPoints);
+            allSysNets.Add(elementPoints);
+
+            PathFinder pathFinder = new PathFinder();
+            XYZ[] pointsList = pathFinder.BuildPath(allSysNets);
+
+            return pointsList;
+        }
+
+        /// <summary>
         /// Search for cable tryas, that cabel pulled through
         /// </summary>
-        public void FindTrayRuns()
+        public List<List<XYZ[]>> FindTrayRuns()
         {
             XYZ elSysTrayStart = this.FindConnectorOrigin(this.SortedCiruitElements[0]); // Electrical panel as starting point
             XYZ elSysTrayEnd = this.FindConnectorOrigin(this.SortedCiruitElements[1]); // First cirtuit Elemet as end of trays run
@@ -85,7 +116,7 @@ namespace ChangeSysPath.CalculationObjects
                 startPoint = endPoint;
             }
 
-            return;
+            return allRuns;
         }
 
         /// <summary>
@@ -241,6 +272,8 @@ namespace ChangeSysPath.CalculationObjects
             }
             return null;
         }
+
+
 
 
 

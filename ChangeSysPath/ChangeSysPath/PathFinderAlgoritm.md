@@ -3,15 +3,18 @@ I have a list of systems. Each system represents an XYZ[] array. If XYZ[].Count 
 If 2 - this is a line with a starting and ending point. Unfortunately, we do not know which point in
 the list is the start and which is the end of the line.
 
-The general structure of the systems list:
-SystemsList =
-(Starting point),
-(list of points and lines) - inside there can be any number of non-zero points or lines (list of points and lines) (list of points and lines) (list of points and lines) (list of points and lines)] ... The quantity can be any or none at all
-(point without system)
-(point without system)
-(point without system) The last points: one or more.
+The general structure of the systems list: <=== Change of incomming info
+List<List<XYZ[]>> SystemsList = 
+[
+	[XYZ[] startingPoint],
+	[XYZ[] ???], <=== connection line to be added here during method execution
+	[XYZ[], XYZ[]] - inside there can be any number of non-zero points or lines (list of points and lines) (list of points and lines) (list of points and lines) (list of points and lines)] ... The quantity can be any or none at all
+	[XYZ[] ???], <=== connection line to be added here during method execution
+	[XYZ[], XYZ[]] - inside there can be any number of non-zero points or lines (list of points and lines) (list of points and lines) (list of points and lines) (list of points and lines)] ... The quantity can be any or none at all
+]
 
-The task is to plot a route through this list and obtain a unique list of non-repeating points.
+
+The task is to create a route through this list and obtain a unique list of non-repeating points.
 For a more universal check of conditions, I suggest first creating a list of lines according to certain rules.
 Then parse the lines into start and end points.
 
@@ -47,8 +50,11 @@ CreateConnectionLineByFirstPointAndGroup(startPoint, list of points):
 		- Need to run the method to build lines between two points: CreateLineByPoints. 
 		- return runs from previous step
 	- If the number of points in the list = 2: 
+		- find altitude point from startPoint to the first line.
 		- Need to run the method to sort points inside by the principle of closest to the starting point.
 		- SortLinePointsByStartPoint(startPoint, [firstPoint, secondPoint]).
+		- for first sorted line replace firstPoint by footPoint. new line need to be [footPoint, secondPoint] <=== new action, that will create Altitued
+		- create new list for sorting based on listOfPoints by principle. Replace first line in index[0] by newLine <== new action
 		- Then run the method to build ordered lines by the line.
 		- For the first obtained ordered line, run the method to get connecting straight lines:
 			- GetConnectionLines(startPoint, lineStartPoint, lineEndPoint). Return the list of ordered lines.
@@ -80,22 +86,4 @@ SortLineByStartPoint(startPoint, [firstPoint, secondPoint]):
 CheckPointsEquality (Point1, Point2)
 if Point1.DistanceTo(Point2) < 0.01 return True
 else return False
-
-
-
-
-CreateConnectionLineByFirstPointAndGroup(startPoint, list of points):
-	- Check what is in the list of points.
-	- If the number of elements in the list = 1 - this is a point. 
-		- Need to run the method to build lines between two points: CreateLineByPoints. 
-		- return runs from previous step
-	- If the number of points in the list = 2: 
-		- find altitude point from startPoint to the first line.
-		- Need to run the method to sort points inside by the principle of closest to the starting point.
-		- SortLinePointsByStartPoint(startPoint, [firstPoint, secondPoint]).
-		- for first sorted line replace firstPoint by footPoint. new line need to be [footPoint, secondPoint] <=== new action, that will create Altitued
-		- create new list for sorting based on listOfPoints by principle. Replace first line in index[0] by newLine <== new action
-		- Then run the method to build ordered lines by the line.
-		- For the first obtained ordered line, run the method to get connecting straight lines:
-			- GetConnectionLines(startPoint, lineStartPoint, lineEndPoint). Return the list of ordered lines.
 

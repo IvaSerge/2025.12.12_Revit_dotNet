@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Autodesk.Revit.DB; // Ensure this is included for XYZ
+﻿using Autodesk.Revit.DB; // Ensure this is included for XYZ
 
 namespace ChangeSysPath.CalculationObjects
 {
@@ -13,16 +8,13 @@ namespace ChangeSysPath.CalculationObjects
         private const double PointEqualityThreshold = 0.01; // Threshold for checking point equality
 
         /// <summary>
-        /// Builds a unique path of points through a list of systems (points or lines).
+        /// Builds a unique path of points through a list of systems, where each system is a list of points or lines.
+        /// Connections are created only between systems, not between elements within a system.
         /// </summary>
-        /// <param name="systemsList">List of XYZ arrays representing systems (1 point for a point, 2 points for a line).</param>
+        /// <param name="systemsList">List of systems, where each system is a List<XYZ[]> (points or lines).</param>
         /// <returns>A unique array of XYZ points representing the path.</returns>
-        public XYZ[] BuildPath(List<XYZ[]> systemsList)
+        public XYZ[] BuildPath(List<List<XYZ[]>> systemsList)
         {
-            if (systemsList == null || systemsList.Count == 0 || !systemsList.Any(sys => sys != null && sys.Length > 0))
-            {
-                return new XYZ[0]; // Return empty array if input is invalid or empty
-            }
 
             // Initialize global list for lines (keep as List<XYZ[]> to preserve line structure)
             List<XYZ[]> globalLinesList = new List<XYZ[]>();
@@ -30,30 +22,48 @@ namespace ChangeSysPath.CalculationObjects
             HashSet<XYZ> uniquePointsSet = new HashSet<XYZ>(new XYZEqualityComparer());
             List<XYZ> orderedPointsList = new List<XYZ>();
 
-            XYZ checkPoint = systemsList[0][0]; // Starting point from the first system (assumed to be a single point)
-            uniquePointsSet.Add(checkPoint);
-            orderedPointsList.Add(checkPoint);
+            // Process the first system (assumed to start with a starting point)
+            List<XYZ[]> firstSystem = systemsList[0];
+            if (firstSystem == null || firstSystem.Count == 0 || firstSystem[0] == null || firstSystem[0].Length == 0)
+            {
+                return new XYZ[0]; // Invalid first system
+            }
 
-            // Step 3: Iterate through systems to build lines
-            for (int i = 0; i < systemsList.Count; i++)
+            // Add lines from the first system
+            foreach (var element in firstSystem)
+            {
+                if (element != null && element.Length >= 1 && element.Length <= 2)
+                {
+                    globalLinesList.Add(element);
+                }
+            }
+
+            // Set initial checkPoint to the last point of the last line in the first system
+            XYZ checkPoint = GetLastPointFromLines(globalLinesList);
+
+            // Add initial points to orderedPointsList (will be deduped later)
+            foreach (var line in globalLinesList)
+            {
+                foreach (var point in line)
+                {
+                    if (uniquePointsSet.Add(point))
+                    {
+                        orderedPointsList.Add(point);
+                    }
+                }
+            }
+
+            // Process subsequent systems (starting from index 1)
+            for (int i = 1; i < systemsList.Count; i++)
             {
                 var currentSystem = systemsList[i];
-
-                // Skip if system is null or empty
-                if (currentSystem == null || currentSystem.Length == 0)
+                if (currentSystem == null || currentSystem.Count == 0)
                 {
-                    continue;
+                    continue; // Skip empty systems
                 }
 
-                // Step 3.1: If it's the starting point (first system), skip line creation
-                if (i == 0 && currentSystem.Length == 1)
-                {
-                    continue; // Starting point only, no line to create
-                }
-
-                // Step 3.2: For subsequent systems or non-starting contexts
-                // Step 3.2.1 & 3.2.2: Create and add a connecting line from checkPoint to the first point of current system
-                var connectionLines = CreateConnectionLineByFirstPointAndArray(checkPoint, currentSystem);
+                // Create connection lines to the current system
+                var connectionLines = CreateSystemsConnectionLine(checkPoint, currentSystem);
                 if (connectionLines != null && connectionLines.Length > 0)
                 {
                     foreach (var line in connectionLines)
@@ -64,44 +74,31 @@ namespace ChangeSysPath.CalculationObjects
                             globalLinesList.Add(line);
                         }
                     }
-                    // Step 3.2.3: Update checkPoint to the last point of the last added line
-                    checkPoint = globalLinesList.Last()[globalLinesList.Last().Length - 1];
                 }
 
-                // Step 3.2.4: Handle additional elements in the system
-                if (currentSystem.Length == 2) // If it's a line
+                // Add the remaining elements of the current system (starting from index 1, since index 0 may have been adjusted in connection)
+                for (int j = 1; j < currentSystem.Count; j++)
                 {
-                    var sortedLine = SortLineByStartPoint(checkPoint, currentSystem);
-                    if (sortedLine != null && sortedLine.Length == 2 &&
-                        !globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, sortedLine)))
+                    var element = currentSystem[j];
+                    if (element != null && element.Length >= 1 && element.Length <= 2 &&
+                        !globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, element)))
                     {
-                        globalLinesList.Add(sortedLine);
-                        checkPoint = sortedLine[1]; // Update checkPoint to the end of the line
+                        globalLinesList.Add(element);
                     }
                 }
-                else if (currentSystem.Length == 1) // If it's a point
-                {
-                    var newLines = CreateLineByPoints(checkPoint, currentSystem[0]);
-                    if (newLines != null && newLines.Length > 0)
-                    {
-                        foreach (var line in newLines)
-                        {
-                            if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
-                            {
-                                globalLinesList.Add(line);
-                            }
-                        }
-                        checkPoint = globalLinesList.Last()[globalLinesList.Last().Length - 1];
-                    }
-                }
+
+                // Update checkPoint to the last point of the last added line
+                checkPoint = GetLastPointFromLines(globalLinesList);
             }
 
-            // Step 4: Convert globalLinesList to a unique ordered list of points
+            // Final step: Collect all unique points in order from globalLinesList
+            uniquePointsSet.Clear(); // Reset to rebuild with full order
+            orderedPointsList.Clear();
             foreach (var line in globalLinesList)
             {
                 foreach (var point in line)
                 {
-                    if (uniquePointsSet.Add(point)) // Add returns true if the point was not already in the set
+                    if (uniquePointsSet.Add(point))
                     {
                         orderedPointsList.Add(point);
                     }
@@ -109,6 +106,19 @@ namespace ChangeSysPath.CalculationObjects
             }
 
             return orderedPointsList.ToArray();
+        }
+
+        /// <summary>
+        /// Gets the last point from the last line in a list of lines.
+        /// </summary>
+        private XYZ GetLastPointFromLines(List<XYZ[]> lines)
+        {
+            if (lines == null || lines.Count == 0)
+            {
+                return null;
+            }
+            var lastLine = lines.Last();
+            return lastLine != null && lastLine.Length > 0 ? lastLine.Last() : null;
         }
 
         /// <summary>
@@ -126,31 +136,41 @@ namespace ChangeSysPath.CalculationObjects
         }
 
         /// <summary>
-        /// Creates a connection line from a start point to the first point of a system array.
+        /// Creates connection lines from a start point to the first element of a system.
+        /// If the first element is a line, uses altitude foot projection to adjust it.
         /// </summary>
-        private XYZ[][] CreateConnectionLineByFirstPointAndArray(XYZ startPoint, XYZ[] systemArray)
+        /// <param name="startPoint">The starting point for the connection (last point of previous system).</param>
+        /// <param name="currentSystem">The current system (List<XYZ[]>).</param>
+        /// <returns>An array of connection lines, including any adjusted first line.</returns>
+        private XYZ[][] CreateSystemsConnectionLine(XYZ startPoint, List<XYZ[]> currentSystem)
         {
-            if (systemArray == null || systemArray.Length == 0)
+            if (currentSystem == null || currentSystem.Count == 0 || startPoint == null)
             {
                 return new XYZ[0][];
             }
 
-            if (systemArray.Length == 1)
+            XYZ[] firstElement = currentSystem[0];
+            if (firstElement == null || firstElement.Length == 0)
             {
-                // Single point: Create a line from startPoint to this point
-                var lines = CreateLineByPoints(startPoint, systemArray[0]);
-                return lines ?? new XYZ[0][];
+                return new XYZ[0][];
             }
-            else if (systemArray.Length == 2)
+
+            if (firstElement.Length == 1)
+            {
+                // Single point: Create connection segments to this point
+                var segments = CreateLineByPoints(startPoint, firstElement[0]);
+                return segments ?? new XYZ[0][];
+            }
+            else if (firstElement.Length == 2)
             {
                 // Line: Compute foot point (altitude) from startPoint to the line
-                Vector lineVector = new Vector(systemArray[0], systemArray[1]);
+                Vector lineVector = new Vector(firstElement[0], firstElement[1]);
                 XYZ footPoint = lineVector.AltitudeFoot(startPoint);
 
                 // If footPoint is null (e.g., degenerate line), fall back to no adjustment
                 if (footPoint == null)
                 {
-                    var fallbackSortedLine = SortLineByStartPoint(startPoint, systemArray);
+                    var fallbackSortedLine = SortLineByStartPoint(startPoint, firstElement);
                     if (fallbackSortedLine != null)
                     {
                         return GetConnectionLines(startPoint, fallbackSortedLine[0], fallbackSortedLine[1]);
@@ -159,7 +179,7 @@ namespace ChangeSysPath.CalculationObjects
                 }
 
                 // Sort points by proximity to startPoint
-                XYZ[] sortedLine = SortLineByStartPoint(startPoint, systemArray);
+                XYZ[] sortedLine = SortLineByStartPoint(startPoint, firstElement);
 
                 // Create newLine by replacing the first point (closer one) with footPoint
                 XYZ[] newLine = new XYZ[] { footPoint, sortedLine[1] };
@@ -175,9 +195,6 @@ namespace ChangeSysPath.CalculationObjects
 
                 // Replace the first line at index 0 with newLine (literal match to description; redundant here but included)
                 sortedLines[0] = newLine;
-
-                // "Run the method to build ordered lines by the line" – Interpreted as using sortedLines as the ordered lines
-                // (if there's a specific method for this, provide details for adjustment)
 
                 // For the first obtained ordered line, run GetConnectionLines
                 if (sortedLines.Count > 0)
