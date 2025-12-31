@@ -82,6 +82,7 @@ namespace ChangeSysPath.CalculationObjects
                         }
                     }
                 }
+                checkPoint = GetLastPointFromLines(globalLinesList);
 
                 // Add the remaining elements of the current system (starting from index 1, since index 0 may have been adjusted in connection)
                 for (int j = 1; j < currentSystem.Count; j++)
