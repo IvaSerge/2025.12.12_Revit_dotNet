@@ -10,6 +10,7 @@ namespace ChangeSysPath.CalculationObjects
         public List<FamilyInstance> SortedCiruitElements { get; set; }
         public FamilyInstance RvtBoard { get; set; }
         public string[] NetNamesList { get; private set; }
+        public XYZ[] Path {  get; private set; }
 
         public ElSys(ElectricalSystem rvtElSys)
         {
@@ -23,7 +24,7 @@ namespace ChangeSysPath.CalculationObjects
         /// <summary>
         /// Creates a list of XYZ as path of the net
         /// </summary>
-        public XYZ[] GetPathPoints()
+        public void GetPathPoints()
         {
             var allSysNets = new List<List<XYZ[]>>();
             XYZ[] startPoint = [this.FindConnectorOrigin(this.SortedCiruitElements.First())];
@@ -45,9 +46,7 @@ namespace ChangeSysPath.CalculationObjects
             allSysNets.Add(elementPoints);
 
             PathFinder pathFinder = new PathFinder();
-            XYZ[] pointsList = pathFinder.BuildPath(allSysNets);
-
-            return pointsList;
+            this.Path = pathFinder.BuildPath(allSysNets);
         }
 
         /// <summary>

@@ -1,4 +1,7 @@
 ﻿using Autodesk.Revit.DB; // Ensure this is included for XYZ
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace ChangeSysPath.CalculationObjects
 {
@@ -15,7 +18,6 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>A unique array of XYZ points representing the path.</returns>
         public XYZ[] BuildPath(List<List<XYZ[]>> systemsList)
         {
-
             // Initialize global list for lines (keep as List<XYZ[]> to preserve line structure)
             List<XYZ[]> globalLinesList = new List<XYZ[]>();
             // Initialize a HashSet for unique points and a List for maintaining order
@@ -24,32 +26,42 @@ namespace ChangeSysPath.CalculationObjects
 
             // Process the first system (assumed to start with a starting point)
             List<XYZ[]> firstSystem = systemsList[0];
-            if (firstSystem == null || firstSystem.Count == 0 || firstSystem[0] == null || firstSystem[0].Length == 0)
-            {
-                return new XYZ[0]; // Invalid first system
-            }
+            // Do not add firstSystem[0] directly as it's a point; set initial checkPoint to this point
+            XYZ checkPoint = firstSystem[0][0]; // Assuming first element is a point with one XYZ
 
-            // Add lines from the first system
-            foreach (var element in firstSystem)
+            // Create connection lines to the next element in the first system if it exists
+            if (firstSystem.Count > 1)
             {
-                if (element != null && element.Length >= 1 && element.Length <= 2)
+                var nextElement = firstSystem[1];
+                var connectionLines = ProcessConnectionToElement(checkPoint, nextElement);
+                if (connectionLines != null && connectionLines.Length > 0)
                 {
-                    globalLinesList.Add(element);
-                }
-            }
-
-            // Set initial checkPoint to the last point of the last line in the first system
-            XYZ checkPoint = GetLastPointFromLines(globalLinesList);
-
-            // Add initial points to orderedPointsList (will be deduped later)
-            foreach (var line in globalLinesList)
-            {
-                foreach (var point in line)
-                {
-                    if (uniquePointsSet.Add(point))
+                    foreach (var line in connectionLines)
                     {
-                        orderedPointsList.Add(point);
+                        if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
+                        {
+                            globalLinesList.Add(line);
+                        }
                     }
+                }
+                checkPoint = GetLastPointFromLines(globalLinesList);
+            }
+
+            // Add remaining elements of the first system (starting from index 1)
+            for (int j = 1; j < firstSystem.Count; j++)
+            {
+                var element = firstSystem[j];
+                var newLines = ProcessElementInsideSystem(checkPoint, element);
+                if (newLines != null && newLines.Length > 0)
+                {
+                    foreach (var line in newLines)
+                    {
+                        if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
+                        {
+                            globalLinesList.Add(line);
+                        }
+                    }
+                    checkPoint = GetLastPointFromLines(globalLinesList);
                 }
             }
 
@@ -57,10 +69,6 @@ namespace ChangeSysPath.CalculationObjects
             for (int i = 1; i < systemsList.Count; i++)
             {
                 var currentSystem = systemsList[i];
-                if (currentSystem == null || currentSystem.Count == 0)
-                {
-                    continue; // Skip empty systems
-                }
 
                 // Create connection lines to the current system
                 var connectionLines = CreateSystemsConnectionLine(checkPoint, currentSystem);
@@ -68,7 +76,6 @@ namespace ChangeSysPath.CalculationObjects
                 {
                     foreach (var line in connectionLines)
                     {
-                        // Avoid adding duplicate lines by checking endpoints against existing lines
                         if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
                         {
                             globalLinesList.Add(line);
@@ -80,10 +87,17 @@ namespace ChangeSysPath.CalculationObjects
                 for (int j = 1; j < currentSystem.Count; j++)
                 {
                     var element = currentSystem[j];
-                    if (element != null && element.Length >= 1 && element.Length <= 2 &&
-                        !globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, element)))
+                    var newLines = ProcessElementInsideSystem(checkPoint, element);
+                    if (newLines != null && newLines.Length > 0)
                     {
-                        globalLinesList.Add(element);
+                        foreach (var line in newLines)
+                        {
+                            if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
+                            {
+                                globalLinesList.Add(line);
+                            }
+                        }
+                        checkPoint = GetLastPointFromLines(globalLinesList);
                     }
                 }
 
@@ -106,6 +120,71 @@ namespace ChangeSysPath.CalculationObjects
             }
 
             return orderedPointsList.ToArray();
+        }
+
+        /// <summary>
+        /// Processes an element (point or line) inside a system to create valid connection lines from the current checkPoint.
+        /// </summary>
+        /// <param name="checkPoint">The current reference point to connect from.</param>
+        /// <param name="element">The element to process (point or line).</param>
+        /// <returns>Array of valid lines created from the element, or empty array if none.</returns>
+        private XYZ[][] ProcessElementInsideSystem(XYZ checkPoint, XYZ[] element)
+        {
+            if (element == null || element.Length < 1 || element.Length > 2)
+            {
+                return new XYZ[0][];
+            }
+
+            List<XYZ[]> lines = new List<XYZ[]>();
+            if (element.Length == 1)
+            {
+                // Element is a point: Create a line from checkPoint to this point with Z handling
+                var segments = CreateLineByPoints(checkPoint, element[0]);
+                if (segments != null)
+                {
+                    lines.AddRange(segments);
+                }
+            }
+            else // element.Length == 2
+            {
+                // Element is a line: Create connection from checkPoint to first point, and the original line
+                var connectionSegments = CreateLineByPoints(checkPoint, element[0]);
+                if (connectionSegments != null)
+                {
+                    lines.AddRange(connectionSegments);
+                }
+                var lineSegments = CreateLineByPoints(element[0], element[1]);
+                if (lineSegments != null)
+                {
+                    lines.AddRange(lineSegments);
+                }
+            }
+
+            return lines.ToArray();
+        }
+
+        /// <summary>
+        /// Creates connection lines from a checkPoint to an element (point or line), used for initial system connections.
+        /// </summary>
+        /// <param name="checkPoint">The starting point for the connection.</param>
+        /// <param name="element">The target element (point or line) to connect to.</param>
+        /// <returns>Array of valid connection lines, or empty array if none.</returns>
+        private XYZ[][] ProcessConnectionToElement(XYZ checkPoint, XYZ[] element)
+        {
+            if (element == null || element.Length < 1 || element.Length > 2)
+            {
+                return new XYZ[0][];
+            }
+
+            if (element.Length == 1)
+            {
+                return CreateLineByPoints(checkPoint, element[0]) ?? new XYZ[0][];
+            }
+            else // element.Length == 2
+            {
+                XYZ[] sortedLine = SortLineByStartPoint(checkPoint, element);
+                return GetConnectionLines(checkPoint, sortedLine[0], sortedLine[1]);
+            }
         }
 
         /// <summary>
@@ -209,6 +288,7 @@ namespace ChangeSysPath.CalculationObjects
 
         /// <summary>
         /// Creates line segments (as XYZ[][]) between two points, handling Z differences by creating intermediate segments.
+        /// Incorporates logic from Python test_points to avoid diagonals and ensure proper risers.
         /// </summary>
         private XYZ[][] CreateLineByPoints(XYZ startPoint, XYZ endPoint)
         {
@@ -217,56 +297,73 @@ namespace ChangeSysPath.CalculationObjects
                 return null;
             }
 
-            // Check if points are too close
-            if (startPoint.DistanceTo(endPoint) < MinDistanceThreshold)
-            {
-                return null; // Points are too close, no line created
-            }
+            double distance = startPoint.DistanceTo(endPoint);
+            XYZ startZ = new XYZ(0, 0, startPoint.Z);
+            XYZ endZ = new XYZ(0, 0, endPoint.Z);
 
-            // Check Z-coordinate for plane differences
-            if (Math.Abs(startPoint.Z - endPoint.Z) < MinDistanceThreshold)
+            // Parameters to check (from test_points)
+            bool distanceIsOk = distance > 0.01;
+            bool levelIsChanged = !startZ.IsAlmostEqualTo(endZ, PointEqualityThreshold);
+            bool isAbove = Math.Abs(startPoint.X - endPoint.X) < PointEqualityThreshold &&
+                           Math.Abs(startPoint.Y - endPoint.Y) < PointEqualityThreshold;
+
+            // Situation 1: On the same level, distance OK
+            if (distanceIsOk && !levelIsChanged)
             {
-                // Points in the same plane
                 return new XYZ[][] { new XYZ[] { startPoint, endPoint } };
             }
-            else if (Math.Abs(startPoint.X - endPoint.X) < MinDistanceThreshold &&
-                     Math.Abs(startPoint.Y - endPoint.Y) < MinDistanceThreshold)
+
+            // Situation 2: On the same level, distance wrong
+            if (!distanceIsOk && !levelIsChanged)
             {
-                // Points are directly above/below each other
+                return null;
+            }
+
+            // Situation 3: Directly above/below, distance OK
+            if (levelIsChanged && isAbove && distanceIsOk)
+            {
                 return new XYZ[][] { new XYZ[] { startPoint, endPoint } };
             }
-            else
+
+            // Situation 4: Directly above/below, distance wrong
+            if (levelIsChanged && isAbove && !distanceIsOk)
             {
-                // Points in different planes, create intermediate point(s)
-                List<XYZ[]> segments = new List<XYZ[]>();
-                if (Math.Abs(startPoint.Z - endPoint.Z) >= MinDistanceThreshold)
-                {
-                    // Significant Z difference: create intermediate point at start X,Y but end Z
-                    XYZ intermediatePoint = new XYZ(startPoint.X, startPoint.Y, endPoint.Z);
-                    XYZ[] firstLine = new XYZ[] { startPoint, intermediatePoint };
-                    XYZ[] secondLine = new XYZ[] { intermediatePoint, endPoint };
-
-                    if (startPoint.DistanceTo(intermediatePoint) >= MinDistanceThreshold)
-                    {
-                        segments.Add(firstLine);
-                    }
-                    if (intermediatePoint.DistanceTo(endPoint) >= MinDistanceThreshold)
-                    {
-                        segments.Add(secondLine);
-                    }
-                }
-                else
-                {
-                    // Minor Z difference: adjust to same Z plane
-                    XYZ adjustedEnd = new XYZ(endPoint.X, endPoint.Y, startPoint.Z);
-                    if (startPoint.DistanceTo(adjustedEnd) >= MinDistanceThreshold)
-                    {
-                        segments.Add(new XYZ[] { startPoint, adjustedEnd });
-                    }
-                }
-
-                return segments.Any() ? segments.ToArray() : null;
+                return null;
             }
+
+            // Situation 5: Diagonal, distance wrong
+            if (levelIsChanged && !isAbove && !distanceIsOk)
+            {
+                return null;
+            }
+
+            // Situation 6: Diagonal, distance OK
+            if (levelIsChanged && !isAbove && distanceIsOk)
+            {
+                XYZ newPoint = new XYZ(endPoint.X, endPoint.Y, startPoint.Z);
+                double distStartToNew = startPoint.DistanceTo(newPoint);
+                double distNewToEnd = newPoint.DistanceTo(endPoint);
+
+                if (distStartToNew > 0.01 && distNewToEnd > 0.01)
+                {
+                    return new XYZ[][] { new XYZ[] { startPoint, newPoint }, new XYZ[] { newPoint, endPoint } };
+                }
+                else if (distStartToNew < 0.01 && distNewToEnd < 0.01)
+                {
+                    return null;
+                }
+                else if (distStartToNew > 0.01 && distNewToEnd < 0.01)
+                {
+                    return new XYZ[][] { new XYZ[] { startPoint, newPoint } };
+                }
+                else if (distStartToNew < 0.01 && distNewToEnd > 0.01)
+                {
+                    XYZ underPoint = new XYZ(startPoint.X, startPoint.Y, endPoint.Z);
+                    return new XYZ[][] { new XYZ[] { startPoint, underPoint } };
+                }
+            }
+
+            return null;
         }
 
         /// <summary>

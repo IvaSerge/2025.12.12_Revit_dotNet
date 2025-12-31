@@ -53,11 +53,11 @@ namespace ChangeSysPath.Revit
                     throw new InvalidOperationException($"No electrical circuits found. Check object: {elementIdStr}");
                 }
 
-                // Step 5: Filter circuits based on conditions
+            // Step 5: Filter circuits based on conditions
                 elecSystemsList = circuits.Where(x =>
                     x.BaseEquipment != null &&
                     x.CircuitType == CircuitType.Circuit &&
-                    x.LookupParameter("Disable_change_of_path").AsInteger() != 1
+                    x.LookupParameter("Disable_change_ of_ path").AsInteger() != 1
                 ).ToList();
             }
 
