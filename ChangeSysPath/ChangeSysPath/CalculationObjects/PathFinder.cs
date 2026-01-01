@@ -146,30 +146,6 @@ namespace ChangeSysPath.CalculationObjects
         }
 
         /// <summary>
-        /// Creates connection lines from a checkPoint to an element (point or line), used for initial system connections.
-        /// </summary>
-        /// <param name="checkPoint">The starting point for the connection.</param>
-        /// <param name="element">The target element (point or line) to connect to.</param>
-        /// <returns>Array of valid connection lines, or empty array if none.</returns>
-        private XYZ[][] ProcessConnectionToElement(XYZ checkPoint, XYZ[] element)
-        {
-            if (element == null || element.Length < 1 || element.Length > 2)
-            {
-                return new XYZ[0][];
-            }
-
-            if (element.Length == 1)
-            {
-                return CreateLineByPoints(checkPoint, element[0]) ?? new XYZ[0][];
-            }
-            else // element.Length == 2
-            {
-                XYZ[] sortedLine = SortLineByStartPoint(checkPoint, element);
-                return GetConnectionLines(checkPoint, sortedLine[0], sortedLine[1]);
-            }
-        }
-
-        /// <summary>
         /// Gets the last point from the last line in a list of lines.
         /// </summary>
         private XYZ GetLastPointFromLines(List<XYZ[]> lines)

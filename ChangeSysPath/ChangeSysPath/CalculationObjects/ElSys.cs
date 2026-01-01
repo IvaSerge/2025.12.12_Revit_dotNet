@@ -66,7 +66,7 @@ namespace ChangeSysPath.CalculationObjects
             Queue<TrayNet> sysNets = new Queue<TrayNet>();
             foreach (string routName in routNames)
             {
-                sysNets.Enqueue(TrayNet.TrayNets[routName]);
+                sysNets.Enqueue(TrayNetManager.Instance.TrayNets[routName]);
             }
 
             XYZ startPoint = elSysTrayStart;

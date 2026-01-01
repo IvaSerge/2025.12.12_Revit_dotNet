@@ -13,10 +13,10 @@ namespace ChangeSysPath.CalculationObjects
     /// </summary>
     internal class TrayNet
     {
-        public static Document doc;
-        private static ElementId traysCategory = new ElementId(BuiltInCategory.OST_CableTray);
-        private static ElementId fittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
-        public static Dictionary<string, TrayNet> TrayNets { get; set; } = new Dictionary<string, TrayNet>();
+        private Document doc = TrayNetManager.Instance.Doc;
+        private ElementId traysCategory = TrayNetManager.TraysCategoryId;
+        private ElementId fittingCategory = TrayNetManager.FittingCategoryId;
+        // public static Dictionary<string, TrayNet> TrayNets { get; set; } = new Dictionary<string, TrayNet>();
         public Graph NetGraph { get; private set; }
         public string NetName { get; }
         public Dictionary<ElementId, Tuple<Element, XYZ[]>> rvtInstances { get; set; } = new Dictionary<ElementId, Tuple<Element, XYZ[]>>();
@@ -105,8 +105,8 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>The XYZ location point, or null if not determinable.</returns>
         public static XYZ[] GetLocationPoint(Element elem)
         {
-            ElementId traysCategory = TrayNet.traysCategory;
-            ElementId fittingCategory = TrayNet.fittingCategory;
+            ElementId traysCategory = TrayNetManager.TraysCategoryId;
+            ElementId fittingCategory = TrayNetManager.FittingCategoryId;
 
 
             if (elem.Category.Id == traysCategory && elem.Location is LocationCurve locCurve && locCurve.Curve is Line line)
@@ -139,7 +139,6 @@ namespace ChangeSysPath.CalculationObjects
             /// Get all elements that contain NetName
             /// Checking if all elements != elements checked
             string netName = this.NetName;
-            Document doc = TrayNet.doc;
             List<Tuple<string, string>> netLinks = new List<Tuple<string, string>> ();
 
 
@@ -195,7 +194,8 @@ namespace ChangeSysPath.CalculationObjects
                         if ( rvtTrayLink.Id == checkingId ) { continue; }
 
                         /// Check if rvtTrayLink has correct "Cable ray Id" parameter value
-                        if (Parameters.GetParamVal(rvtTrayLink,"Cable Tray ID").ToString() != netName)
+                        string trayNameParam = Parameters.GetParamVal(rvtTrayLink, "Cable Tray ID");
+                        if (trayNameParam == null || trayNameParam != netName)
                         {
                             throw new Exception(
                                 $"Element do not has correct \"Cable Tray ID\". Check: {netName}, ElemetId: {rvtTrayLink.Id.ToString()}");

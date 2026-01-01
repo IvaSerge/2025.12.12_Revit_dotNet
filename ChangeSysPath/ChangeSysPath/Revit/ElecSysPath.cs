@@ -63,7 +63,7 @@ namespace ChangeSysPath.Revit
             var elecSystemsList = new List<ElectricalSystem>();
             elecSystemsList = ElementGetter.GetElSysByElemIdStr(elementIdStr, doc);
 
-            TrayNet.doc = doc;
+            // Be sure that Net is empty even from previous state
             List<ElSys> elSysObjectsList = new List<ElSys>();
 
 
@@ -78,14 +78,14 @@ namespace ChangeSysPath.Revit
                 foreach (string sysTrayName in elSysObject.NetNamesList)
                 {
                     /// Check if net exists
-                    if (TrayNet.TrayNets != null && TrayNet.TrayNets.ContainsKey(sysTrayName) == true)
+                    if ( TrayNetManager.Instance.TrayNets != null && TrayNetManager.Instance.TrayNets.ContainsKey(sysTrayName) == true)
                     {
                         continue;
                     }
                     else
                     {
                         TrayNet newTrayNet = new TrayNet(sysTrayName);
-                        TrayNet.TrayNets.Add(sysTrayName, newTrayNet);
+                        TrayNetManager.Instance.TrayNets.Add(sysTrayName, newTrayNet);
                     }
                 }
 

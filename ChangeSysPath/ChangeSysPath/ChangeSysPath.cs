@@ -30,6 +30,7 @@ namespace ChangeSysPath
             try
             {
                 Document doc = commandData.Application.ActiveUIDocument.Document;
+                TrayNetManager.Instance.Doc = doc;
                 UIDocument uidoc = commandData.Application.ActiveUIDocument;
                 bool shouldReopen = true; // Controls loop-like behavior for Select
 
@@ -156,6 +157,11 @@ namespace ChangeSysPath
                 TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
                 message = ex.Message;
                 return Result.Failed;
+            }
+            finally
+            {
+                // Cleanup: Reset the Singleton state at the end of script execution
+                TrayNetManager.Instance.Reset();
             }
         }
     }
