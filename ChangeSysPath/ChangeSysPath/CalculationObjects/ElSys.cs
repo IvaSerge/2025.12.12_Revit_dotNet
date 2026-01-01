@@ -156,7 +156,9 @@ namespace ChangeSysPath.CalculationObjects
             // If only one element and board, no sorting needed.
             if (unsortedMembers.Count == 1)
             {
-                this.SortedCiruitElements = unsortedMembers;
+                List<FamilyInstance> smallList = [this.RvtBoard];
+                smallList.Add(unsortedMembers[0]);
+                this.SortedCiruitElements = smallList;
                 return;
             }
 

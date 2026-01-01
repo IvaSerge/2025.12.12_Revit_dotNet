@@ -185,14 +185,22 @@ namespace ChangeSysPath.CalculationObjects
         /// <summary>
         /// Gets the first point from the first line in a list of lines.
         /// </summary>
-        private XYZ GetFirstPointOfLines(List<XYZ[]> lines)
+        private static XYZ GetFirstPointOfLines(List<XYZ[]> lines, XYZ lastSystemEndPoint)
         {
             if (lines == null || lines.Count == 0)
             {
                 return null;
             }
             var firstLine = lines.First();
-            return firstLine != null && firstLine.Length > 0 ? firstLine.First() : null;
+            // if it is a point
+            if (firstLine.Length == 1)
+            {
+                return firstLine.First();
+            }
+
+            // if it is line with 2 points
+            firstLine = SortLineByStartPoint(lastSystemEndPoint, firstLine);
+            return firstLine.First();
         }
 
         /// <summary>
@@ -364,7 +372,7 @@ namespace ChangeSysPath.CalculationObjects
         /// <summary>
         /// Sorts a line's points based on proximity to a start point.
         /// </summary>
-        private XYZ[] SortLineByStartPoint(XYZ startPoint, XYZ[] linePoints)
+        private static XYZ[] SortLineByStartPoint(XYZ startPoint, XYZ[] linePoints)
         {
             if (linePoints == null || linePoints.Length != 2 || startPoint == null)
             {
@@ -412,7 +420,8 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns> Fixed line to replace lastLine.</returns>
         private XYZ[] CheckSystemEndPoint(XYZ[] lastLine, List<XYZ[]> nextSystem)
         {
-            XYZ firstPointOfLines = GetFirstPointOfLines(nextSystem);
+            XYZ lastPoint = lastLine.Last();
+            XYZ firstPointOfLines = GetFirstPointOfLines(nextSystem, lastPoint);
 
             // Line: Compute foot point (altitude) from firstPointOfLines to the lastLine
             Vector lineVector = new Vector(lastLine[0], lastLine[1]);
