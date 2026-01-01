@@ -29,46 +29,17 @@ namespace ChangeSysPath.CalculationObjects
             // Do not add firstSystem[0] directly as it's a point; set initial checkPoint to this point
             XYZ checkPoint = firstSystem[0][0]; // Assuming first element is a point with one XYZ
 
-            // Create connection lines to the next element in the first system if it exists
-            if (firstSystem.Count > 1)
-            {
-                var nextElement = firstSystem[1];
-                var connectionLines = ProcessConnectionToElement(checkPoint, nextElement);
-                if (connectionLines != null && connectionLines.Length > 0)
-                {
-                    foreach (var line in connectionLines)
-                    {
-                        if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
-                        {
-                            globalLinesList.Add(line);
-                        }
-                    }
-                }
-                checkPoint = GetLastPointFromLines(globalLinesList);
-            }
-
-            // Add remaining elements of the first system (starting from index 1)
-            for (int j = 1; j < firstSystem.Count; j++)
-            {
-                var element = firstSystem[j];
-                var newLines = ProcessElementInsideSystem(checkPoint, element);
-                if (newLines != null && newLines.Length > 0)
-                {
-                    foreach (var line in newLines)
-                    {
-                        if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
-                        {
-                            globalLinesList.Add(line);
-                        }
-                    }
-                    checkPoint = GetLastPointFromLines(globalLinesList);
-                }
-            }
-
             // Process subsequent systems (starting from index 1)
             for (int i = 1; i < systemsList.Count; i++)
             {
+                int currentSystemIndex = systemsList.Count;
                 var currentSystem = systemsList[i];
+                var nextSystem = new List<XYZ[]>();
+                if (i < currentSystemIndex - 1)
+                {
+                    nextSystem = systemsList[i + 1];
+                }
+                else { nextSystem = null; }
 
                 // Create connection lines to the current system
                 var connectionLines = CreateSystemsConnectionLine(checkPoint, currentSystem);
@@ -87,6 +58,8 @@ namespace ChangeSysPath.CalculationObjects
                 // Add the remaining elements of the current system (starting from index 1, since index 0 may have been adjusted in connection)
                 for (int j = 1; j < currentSystem.Count; j++)
                 {
+                    int lastElementIndex = currentSystem.Count-1;
+
                     var element = currentSystem[j];
                     var newLines = ProcessElementInsideSystem(checkPoint, element);
                     if (newLines != null && newLines.Length > 0)
@@ -102,6 +75,14 @@ namespace ChangeSysPath.CalculationObjects
                     }
                 }
 
+                // Adjust last line of the system to be perpendicular to next element
+                if (nextSystem != null)
+                {
+                    XYZ[] lastLine = globalLinesList.Last();
+                    XYZ[] adjustedLine = CheckSystemEndPoint(lastLine, nextSystem);
+                    int lastIndex = globalLinesList.Count - 1;
+                    globalLinesList[lastIndex] = adjustedLine;
+                }
                 // Update checkPoint to the last point of the last added line
                 checkPoint = GetLastPointFromLines(globalLinesList);
             }
@@ -199,6 +180,19 @@ namespace ChangeSysPath.CalculationObjects
             }
             var lastLine = lines.Last();
             return lastLine != null && lastLine.Length > 0 ? lastLine.Last() : null;
+        }
+
+        /// <summary>
+        /// Gets the first point from the first line in a list of lines.
+        /// </summary>
+        private XYZ GetFirstPointOfLines(List<XYZ[]> lines)
+        {
+            if (lines == null || lines.Count == 0)
+            {
+                return null;
+            }
+            var firstLine = lines.First();
+            return firstLine != null && firstLine.Length > 0 ? firstLine.First() : null;
         }
 
         /// <summary>
@@ -407,6 +401,29 @@ namespace ChangeSysPath.CalculationObjects
             }
 
             return connectionLines.ToArray();
+        }
+
+        /// <summary>
+        /// Creates the last line of the system
+        /// The last point in the last line must start a perpendicular from the point of the next system to this line
+        /// </summary> 
+        /// <param name="lastLine">The last line of the current system.</param>
+        /// <param name="nextSystem">Next system (List<XYZ[]>).</param>
+        /// <returns> Fixed line to replace lastLine.</returns>
+        private XYZ[] CheckSystemEndPoint(XYZ[] lastLine, List<XYZ[]> nextSystem)
+        {
+            XYZ firstPointOfLines = GetFirstPointOfLines(nextSystem);
+
+            // Line: Compute foot point (altitude) from firstPointOfLines to the lastLine
+            Vector lineVector = new Vector(lastLine[0], lastLine[1]);
+            XYZ footPoint = lineVector.AltitudeFoot(firstPointOfLines);
+
+            if (footPoint != null)
+            {
+                return new XYZ[] { lastLine[0], footPoint };
+            }
+
+            return lastLine;
         }
 
         /// <summary>

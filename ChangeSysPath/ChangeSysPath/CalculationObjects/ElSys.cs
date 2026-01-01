@@ -59,6 +59,7 @@ namespace ChangeSysPath.CalculationObjects
             string[] routNames = this.NetNamesList;
             var trayRun = new List<XYZ[]>();
             var allRuns = new List<List<XYZ[]>>();
+            var testInstancesList = new List<Element>();
 
 
             /// Find nets by List of names
@@ -94,6 +95,7 @@ namespace ChangeSysPath.CalculationObjects
                 { 
                     XYZ[] elemetPoints = TrayNet.GetLocationPoint(startElement);
                     trayRun.Add(elemetPoints);
+                    testInstancesList.Add(startElement);
                 }
 
                 /// Else - serach path in graph
@@ -106,12 +108,12 @@ namespace ChangeSysPath.CalculationObjects
                         Element trayElement = currentNet.rvtInstances[new ElementId(Int64.Parse(idString))].Item1;
                         XYZ[] elemetPoints = TrayNet.GetLocationPoint(trayElement);
                         trayRun.Add(elemetPoints);
+                        testInstancesList.Add(trayElement);
                     }
                 }
 
                 allRuns.Add(trayRun);
                 trayRun = new List<XYZ[]>();
-
                 startPoint = endPoint;
             }
 
