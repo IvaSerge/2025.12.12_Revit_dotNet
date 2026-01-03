@@ -33,6 +33,12 @@ namespace ChangeSysPath.CalculationObjects
             // Process subsequent systems (starting from index 1)
             for (int i = 1; i < systemsList.Count; i++)
             {
+                //// test area to be removed
+                //if (globalLinesList.Count >= 8)
+                //{
+                //    break;
+                //};
+
                 int currentSystemIndex = systemsList.Count;
                 var currentSystem = systemsList[i];
                 var nextSystem = new List<XYZ[]>();
@@ -67,14 +73,22 @@ namespace ChangeSysPath.CalculationObjects
                     {
                         foreach (var line in newLines)
                         {
-                            if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
-                            {
-                                globalLinesList.Add(line);
-                            }
+                            globalLinesList.Add(line);
+
+                            //// test area to be removed
+                            //if (globalLinesList.Count >= 8)
+                            //{ 
+                            //    break;
+                            //};
                         }
                         checkPoint = GetLastPointFromLines(globalLinesList);
                     }
                 }
+                //// test area to be removed
+                //if (globalLinesList.Count >= 8)
+                //{
+                //    break;
+                //};
 
                 // Adjust last line of the system to be perpendicular to next element
                 if (nextSystem != null)
@@ -86,6 +100,7 @@ namespace ChangeSysPath.CalculationObjects
                 }
                 // Update checkPoint to the last point of the last added line
                 checkPoint = GetLastPointFromLines(globalLinesList);
+
             }
 
             // Final step: Collect all unique points in order from globalLinesList
@@ -105,6 +120,7 @@ namespace ChangeSysPath.CalculationObjects
             // Optimize the points list to remove collinear points
             List<XYZ> pointListSimplified = OptimizePoints(orderedPointsList);
 
+            //List<XYZ> pointListSimplified = orderedPointsList;
             return pointListSimplified.ToArray();
         }
 
@@ -143,15 +159,19 @@ namespace ChangeSysPath.CalculationObjects
                     // Create a Vector from start to end
                     Vector lineVector = new Vector(startPoint, endPoint);
 
-                    // Project checkPoint onto the line segment
-                    XYZ footPoint = lineVector.AltitudeFoot(checkPoint);
-
-                    // Check if footPoint exists and if checkPoint is close to footPoint (on the line)
-                    if (footPoint != null && checkPoint.DistanceTo(footPoint) < CollinearityTolerance)
+                    // First check if start and end points are on the same Z
+                    if (startPoint.Z == endPoint.Z)
                     {
-                        // Middle point is on the line segment, mark it for removal
-                        keepPoint[i + 1] = false;
-                        pointsRemoved = true; // Flag that at least one point was marked for removal
+                        // Project checkPoint onto the line segment
+                        XYZ footPoint = lineVector.AltitudeFoot(checkPoint);
+
+                        // Check if footPoint exists and if checkPoint is close to footPoint (on the line)
+                        if (footPoint != null && checkPoint.DistanceTo(footPoint) < CollinearityTolerance)
+                        {
+                            // Middle point is on the line segment, mark it for removal
+                            keepPoint[i + 1] = false;
+                            pointsRemoved = true; // Flag that at least one point was marked for removal
+                        }
                     }
                 }
 
@@ -203,11 +223,19 @@ namespace ChangeSysPath.CalculationObjects
 
                 // Element is a line: Create connection from checkPoint to first point, and the original line
                 var connectionSegments = CreateLineByPoints(checkPoint, sortedLine[0]);
+                XYZ updatedStartPoint = connectionSegments.Last()[1];
+
                 if (connectionSegments != null)
                 {
                     lines.AddRange(connectionSegments);
+                    // during connection creation it is possible than next point will be changed from sortedLine[0]
+                    // Main reason - Z changed or line is too short by Z axis
+                    // That means, that next connection point need to be taken from connectionSegments list
+                    // and that means that line need to be replaced by segments as well
+                    updatedStartPoint = GetLastPointFromLines(connectionSegments.ToList());
                 }
-                var lineSegments = CreateLineByPoints(sortedLine[0], sortedLine[1]);
+
+                var lineSegments = CreateLineByPoints(updatedStartPoint, sortedLine[1]);
                 if (lineSegments != null)
                 {
                     lines.AddRange(lineSegments);
@@ -345,12 +373,10 @@ namespace ChangeSysPath.CalculationObjects
             }
 
             double distance = startPoint.DistanceTo(endPoint);
-            XYZ startZ = new XYZ(0, 0, startPoint.Z);
-            XYZ endZ = new XYZ(0, 0, endPoint.Z);
 
             // Parameters to check (from test_points)
             bool distanceIsOk = distance > 0.01;
-            bool levelIsChanged = !startZ.IsAlmostEqualTo(endZ, PointEqualityThreshold);
+            bool levelIsChanged = startPoint.Z != endPoint.Z;
             bool isAbove = Math.Abs(startPoint.X - endPoint.X) < PointEqualityThreshold &&
                            Math.Abs(startPoint.Y - endPoint.Y) < PointEqualityThreshold;
 
