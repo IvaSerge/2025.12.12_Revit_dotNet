@@ -9,6 +9,7 @@ namespace ChangeSysPath.CalculationObjects
     {
         private const double MinDistanceThreshold = 0.0033; // Minimum distance for line creation
         private const double PointEqualityThreshold = 0.01; // Threshold for checking point equality
+        private const double CollinearityTolerance = 0.01; // Tolerance for checking if a point is on the line
 
         /// <summary>
         /// Builds a unique path of points through a list of systems, where each system is a list of points or lines.
@@ -58,7 +59,7 @@ namespace ChangeSysPath.CalculationObjects
                 // Add the remaining elements of the current system (starting from index 1, since index 0 may have been adjusted in connection)
                 for (int j = 1; j < currentSystem.Count; j++)
                 {
-                    int lastElementIndex = currentSystem.Count-1;
+                    int lastElementIndex = currentSystem.Count - 1;
 
                     var element = currentSystem[j];
                     var newLines = ProcessElementInsideSystem(checkPoint, element);
@@ -101,7 +102,75 @@ namespace ChangeSysPath.CalculationObjects
                 }
             }
 
-            return orderedPointsList.ToArray();
+            // Optimize the points list to remove collinear points
+            List<XYZ> pointListSimplified = OptimizePoints(orderedPointsList);
+
+            return pointListSimplified.ToArray();
+        }
+
+        /// <summary>
+        /// Optimizes a list of points by removing intermediate points that lie on the straight line between their neighbors.
+        /// Repeats the process until no more points can be removed.
+        /// </summary>
+        /// <param name="points">List of XYZ points to optimize.</param>
+        /// <returns>Optimized list of XYZ points.</returns>
+        private static List<XYZ> OptimizePoints(List<XYZ> points)
+        {
+            if (points == null || points.Count < 3)
+            {
+                return new List<XYZ>(points ?? new List<XYZ>());
+            }
+
+            List<XYZ> currentList = new List<XYZ>(points); // Start with a copy of the input list
+
+            bool pointsRemoved;
+            do
+            {
+                pointsRemoved = false;
+                bool[] keepPoint = new bool[currentList.Count];
+                for (int i = 0; i < currentList.Count; i++)
+                {
+                    keepPoint[i] = true; // Initially assume all points are kept
+                }
+
+                // Check points for collinearity in the current list
+                for (int i = 0; i < currentList.Count - 2; i++)
+                {
+                    XYZ startPoint = currentList[i];
+                    XYZ checkPoint = currentList[i + 1];
+                    XYZ endPoint = currentList[i + 2];
+
+                    // Create a Vector from start to end
+                    Vector lineVector = new Vector(startPoint, endPoint);
+
+                    // Project checkPoint onto the line segment
+                    XYZ footPoint = lineVector.AltitudeFoot(checkPoint);
+
+                    // Check if footPoint exists and if checkPoint is close to footPoint (on the line)
+                    if (footPoint != null && checkPoint.DistanceTo(footPoint) < CollinearityTolerance)
+                    {
+                        // Middle point is on the line segment, mark it for removal
+                        keepPoint[i + 1] = false;
+                        pointsRemoved = true; // Flag that at least one point was marked for removal
+                    }
+                }
+
+                // Build a new optimized list if any points were removed
+                if (pointsRemoved)
+                {
+                    List<XYZ> optimizedList = new List<XYZ>();
+                    for (int i = 0; i < currentList.Count; i++)
+                    {
+                        if (keepPoint[i])
+                        {
+                            optimizedList.Add(currentList[i]);
+                        }
+                    }
+                    currentList = optimizedList; // Update currentList to the new optimized version for the next pass
+                }
+            } while (pointsRemoved && currentList.Count >= 3); // Repeat until no points are removed or list is too short
+
+            return currentList;
         }
 
         /// <summary>
@@ -129,13 +198,16 @@ namespace ChangeSysPath.CalculationObjects
             }
             else // element.Length == 2
             {
+                // line points need to be sorted first.
+                XYZ[] sortedLine = SortLineByStartPoint(checkPoint, element);
+
                 // Element is a line: Create connection from checkPoint to first point, and the original line
-                var connectionSegments = CreateLineByPoints(checkPoint, element[0]);
+                var connectionSegments = CreateLineByPoints(checkPoint, sortedLine[0]);
                 if (connectionSegments != null)
                 {
                     lines.AddRange(connectionSegments);
                 }
-                var lineSegments = CreateLineByPoints(element[0], element[1]);
+                var lineSegments = CreateLineByPoints(sortedLine[0], sortedLine[1]);
                 if (lineSegments != null)
                 {
                     lines.AddRange(lineSegments);
@@ -208,10 +280,6 @@ namespace ChangeSysPath.CalculationObjects
             }
 
             XYZ[] firstElement = currentSystem[0];
-            if (firstElement == null || firstElement.Length == 0)
-            {
-                return new XYZ[0][];
-            }
 
             if (firstElement.Length == 1)
             {

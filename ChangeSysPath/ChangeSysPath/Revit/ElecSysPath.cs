@@ -1,6 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
-
+using Autodesk.Revit.UI;
 using ChangeSysPath.ViewModel;
 using ChangeSysPathWindow;
 using ChangeSysPath.CalculationObjects;
@@ -89,10 +89,27 @@ namespace ChangeSysPath.Revit
                     }
                 }
 
-                //XYZ[] startPoint = TrayNet.GetLocationPoint(elecSystem.BaseEquipment);
+                XYZ[] startPoint = TrayNet.GetLocationPoint(elecSystem.BaseEquipment);
                 elSysObject.GetPathPoints();
+
+
                 TestLines.TestLine.CreateLines(doc, elSysObject.Path);
 
+                // Start a transaction to modify the Revit model
+                using (Transaction trans = new Transaction(doc, "Create System Path"))
+                {
+                    trans.Start();
+                    try
+                    {
+                        elecSystem.SetCircuitPath(elSysObject.Path);
+                        trans.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        trans.RollBack();
+                        TaskDialog.Show("Error", $"Failed to create lines: {ex.Message}");
+                    }
+                }
             }
         }
 

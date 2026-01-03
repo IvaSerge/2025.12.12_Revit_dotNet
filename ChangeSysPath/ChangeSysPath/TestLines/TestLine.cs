@@ -64,7 +64,6 @@ namespace ChangeSysPath.TestLines
                     }
 
                     trans.Commit();
-                    TaskDialog.Show("Success", "3D Lines have been created successfully.");
                 }
                 catch (Exception ex)
                 {
