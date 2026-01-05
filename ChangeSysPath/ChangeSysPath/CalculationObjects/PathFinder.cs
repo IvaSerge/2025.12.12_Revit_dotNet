@@ -34,10 +34,11 @@ namespace ChangeSysPath.CalculationObjects
             for (int i = 1; i < systemsList.Count; i++)
             {
                 //// test area to be removed
-                //if (globalLinesList.Count >= 8)
+                //if (globalLinesList.Count >= 3)
                 //{
                 //    break;
-                //};
+                //}
+                //;
 
                 int currentSystemIndex = systemsList.Count;
                 var currentSystem = systemsList[i];
@@ -48,16 +49,14 @@ namespace ChangeSysPath.CalculationObjects
                 }
                 else { nextSystem = null; }
 
+
                 // Create connection lines to the current system
-                var connectionLines = CreateSystemsConnectionLine(checkPoint, currentSystem);
+                var connectionLines = CreateSystemsConnectionLine(checkPoint, currentSystem, nextSystem);
                 if (connectionLines != null && connectionLines.Length > 0)
                 {
                     foreach (var line in connectionLines)
                     {
-                        if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
-                        {
-                            globalLinesList.Add(line);
-                        }
+                        globalLinesList.Add(line);
                     }
                 }
                 checkPoint = GetLastPointFromLines(globalLinesList);
@@ -73,19 +72,29 @@ namespace ChangeSysPath.CalculationObjects
                     {
                         foreach (var line in newLines)
                         {
-                            globalLinesList.Add(line);
+                            if (!globalLinesList.Any(existingLine => LineEndpointsMatch(existingLine, line)))
+                            {
+                                globalLinesList.Add(line);
+                            }
 
                             //// test area to be removed
-                            //if (globalLinesList.Count >= 8)
-                            //{ 
+                            //if (globalLinesList.Count >= 3)
+                            //{
                             //    break;
                             //};
                         }
                         checkPoint = GetLastPointFromLines(globalLinesList);
                     }
+
+                    //// test area to be removed
+                    //if (globalLinesList.Count >= 3)
+                    //{
+                    //    break;
+                    //};
+
                 }
                 //// test area to be removed
-                //if (globalLinesList.Count >= 8)
+                //if (globalLinesList.Count >= 3)
                 //{
                 //    break;
                 //};
@@ -300,9 +309,9 @@ namespace ChangeSysPath.CalculationObjects
         /// <param name="startPoint">The starting point for the connection (last point of previous system).</param>
         /// <param name="currentSystem">The current system (List<XYZ[]>).</param>
         /// <returns>An array of connection lines, including any adjusted first line.</returns>
-        private XYZ[][] CreateSystemsConnectionLine(XYZ startPoint, List<XYZ[]> currentSystem)
+        private XYZ[][] CreateSystemsConnectionLine(XYZ startPoint, List<XYZ[]> currentSystem, List<XYZ[]>nextSystem)
         {
-            if (currentSystem == null || currentSystem.Count == 0 || startPoint == null)
+            if (currentSystem == null || currentSystem.Count == 0 || startPoint == null )
             {
                 return new XYZ[0][];
             }
@@ -315,13 +324,15 @@ namespace ChangeSysPath.CalculationObjects
                 var segments = CreateLineByPoints(startPoint, firstElement[0]);
                 return segments ?? new XYZ[0][];
             }
-            else if (firstElement.Length == 2)
+            else if (firstElement.Length > 1)
             {
                 // Line: Compute foot point (altitude) from startPoint to the line
                 Vector lineVector = new Vector(firstElement[0], firstElement[1]);
                 XYZ footPoint = lineVector.AltitudeFoot(startPoint);
 
                 // If footPoint is null (e.g., degenerate line), fall back to no adjustment
+                // Sorting may be wrong based on start point. The sorting need to be done by next point of the system
+
                 if (footPoint == null)
                 {
                     var fallbackSortedLine = SortLineByStartPoint(startPoint, firstElement);
@@ -332,11 +343,31 @@ namespace ChangeSysPath.CalculationObjects
                     return new XYZ[0][];
                 }
 
+                // Getting end point of the connection. If it is not the only one element
+                XYZ nextPoint = new XYZ();
+                if (currentSystem.Count > 1)
+                {
+                    XYZ[] nextElement = currentSystem[1];
+                    // if it is point
+                    if (nextElement.Length == 1)
+                    {
+                        nextPoint = nextElement.First();
+                    }
+                    // it is line
+                    nextPoint = SortLineByStartPoint(footPoint, nextElement)[0];
+                }
+
+                // There is only one element in the system - get point from next system then
+                else
+                {
+                    nextPoint = GetFirstPointOfLines(nextSystem, footPoint);
+                }
+
                 // Sort points by proximity to startPoint
-                XYZ[] sortedLine = SortLineByStartPoint(startPoint, firstElement);
+                XYZ[] sortedLine = SortLineByStartPoint(nextPoint, firstElement);
 
                 // Create newLine by replacing the first point (closer one) with footPoint
-                XYZ[] newLine = new XYZ[] { footPoint, sortedLine[1] };
+                XYZ[] newLine = new XYZ[] { footPoint, sortedLine[0] };
 
                 // Check if newLine is valid (points not too close)
                 if (newLine[0].DistanceTo(newLine[1]) < MinDistanceThreshold)
@@ -444,19 +475,13 @@ namespace ChangeSysPath.CalculationObjects
         /// </summary>
         private static XYZ[] SortLineByStartPoint(XYZ startPoint, XYZ[] linePoints)
         {
-            if (linePoints == null || linePoints.Length != 2 || startPoint == null)
+            if (linePoints == null || linePoints.Length < 1 || startPoint == null)
             {
                 return null;
             }
 
-            if (linePoints[0].DistanceTo(startPoint) < linePoints[1].DistanceTo(startPoint))
-            {
-                return new XYZ[] { linePoints[0], linePoints[1] };
-            }
-            else
-            {
-                return new XYZ[] { linePoints[1], linePoints[0] };
-            }
+            // Sort the array of points based on distance to startPoint
+            return linePoints.OrderBy(point => point.DistanceTo(startPoint)).ToArray();
         }
 
         /// <summary>

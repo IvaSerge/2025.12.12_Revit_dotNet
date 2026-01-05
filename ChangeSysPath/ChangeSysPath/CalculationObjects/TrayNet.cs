@@ -29,7 +29,6 @@ namespace ChangeSysPath.CalculationObjects
             this.GetAllPointsOfNet();
         }
 
-
         /// <summary>
         /// Finds the nearest tray or fitting element to the specified start point.
         /// </summary>
@@ -95,7 +94,6 @@ namespace ChangeSysPath.CalculationObjects
             return (nearestPoint);
         }
 
-
         /// <summary>
         /// Extracts the location point of an element based on its category.
         /// </summary>
@@ -108,13 +106,27 @@ namespace ChangeSysPath.CalculationObjects
             ElementId traysCategory = TrayNetManager.TraysCategoryId;
             ElementId fittingCategory = TrayNetManager.FittingCategoryId;
 
-
-            if (elem.Category.Id == traysCategory && elem.Location is LocationCurve locCurve && locCurve.Curve is Line line)
+            if (elem.Category.Id == traysCategory)
             {
-                XYZ startPnt = line.GetEndPoint(0);
-                XYZ endPnt = line.GetEndPoint(1);
-                return new XYZ[] { startPnt, endPnt };
+                // Get location ponts based on connector Origin
+                var trayLocationOrigins = new List<XYZ>();
+                CableTray cabTray = (CableTray) elem;
+                ConnectorSet connectorsTray = cabTray.ConnectorManager.Connectors;
+                //if (connectorsTray.Size > 2)
+                //{
+                //    throw new Exception($"Tray has more than 2 connectors. TrayID: {cabTray.Id.ToString()}");
+                //}
+
+                foreach (Connector connector in connectorsTray)
+                {
+                    trayLocationOrigins.Add(connector.Origin);
+                }
+
+                XYZ startPnt = trayLocationOrigins[0];
+                XYZ endPnt = trayLocationOrigins[1];
+                return trayLocationOrigins.ToArray();
             }
+
             else if (elem.Category.Id == fittingCategory && elem.Location is LocationPoint locPoint)
             {
                 return new XYZ[]{ locPoint.Point };
@@ -140,7 +152,6 @@ namespace ChangeSysPath.CalculationObjects
             /// Checking if all elements != elements checked
             string netName = this.NetName;
             List<Tuple<string, string>> netLinks = new List<Tuple<string, string>> ();
-
 
             /// Get Revit objects
             List<Element> traysFittingsByName = new List<Element>();
@@ -217,7 +228,6 @@ namespace ChangeSysPath.CalculationObjects
             /// Create Graph based by relations
             this.NetGraph = new Graph(netLinks);
         }
-
         private void GetAllPointsOfNet()
         {
             this.pointsOfNet = this.rvtInstances.Values

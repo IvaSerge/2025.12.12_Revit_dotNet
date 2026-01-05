@@ -89,10 +89,9 @@ namespace ChangeSysPath.Revit
                     }
                 }
 
-                XYZ[] startPoint = TrayNet.GetLocationPoint(elecSystem.BaseEquipment);
                 elSysObject.GetPathPoints();
 
-                //TestLines.TestLine.CreateLines(doc, elSysObject.Path);
+                TestLines.TestLine.CreateLines(doc, elSysObject.Path);
 
                 // Start a transaction to modify the Revit model
                 using (Transaction trans = new Transaction(doc, "Create System Path"))
@@ -106,7 +105,7 @@ namespace ChangeSysPath.Revit
                     catch (Exception ex)
                     {
                         trans.RollBack();
-                        TaskDialog.Show("Error", $"Failed to create lines: {ex.Message}");
+                        TaskDialog.Show("Error", $"Failed to create path: {ex.Message}");
                     }
                 }
             }
