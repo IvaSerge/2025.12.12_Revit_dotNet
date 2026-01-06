@@ -169,7 +169,14 @@ namespace ChangeSysPath.CalculationObjects
                     Vector lineVector = new Vector(startPoint, endPoint);
 
                     // First check if start and end points are on the same Z
-                    if (startPoint.Z == endPoint.Z)
+                    bool onSamePlane = startPoint.Z == endPoint.Z;
+                    double angleTo = lineVector.Direction;
+
+                    double targetAngle = Math.PI / 2; // 90 degrees in radians (1.5707963267948966)
+                    double tolerance = 0.0001;
+                    bool isAbove = Math.Abs(angleTo - targetAngle) < tolerance;
+
+                    if ( onSamePlane || isAbove )
                     {
                         // Project checkPoint onto the line segment
                         XYZ footPoint = lineVector.AltitudeFoot(checkPoint);
