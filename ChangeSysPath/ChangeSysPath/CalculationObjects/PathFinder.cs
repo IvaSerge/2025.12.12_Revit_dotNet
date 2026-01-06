@@ -210,7 +210,7 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>Array of valid lines created from the element, or empty array if none.</returns>
         private XYZ[][] ProcessElementInsideSystem(XYZ checkPoint, XYZ[] element)
         {
-            if (element == null || element.Length < 1 || element.Length > 2)
+            if (element == null || element.Length < 1 )
             {
                 return new XYZ[0][];
             }
@@ -225,17 +225,18 @@ namespace ChangeSysPath.CalculationObjects
                     lines.AddRange(segments);
                 }
             }
-            else // element.Length == 2
+            else // element.Length > 1
             {
                 // line points need to be sorted first.
                 XYZ[] sortedLine = SortLineByStartPoint(checkPoint, element);
 
                 // Element is a line: Create connection from checkPoint to first point, and the original line
                 var connectionSegments = CreateLineByPoints(checkPoint, sortedLine[0]);
-                XYZ updatedStartPoint = connectionSegments.Last()[1];
+                XYZ updatedStartPoint = new XYZ();
 
                 if (connectionSegments != null)
                 {
+                    updatedStartPoint = connectionSegments.Last()[1];
                     lines.AddRange(connectionSegments);
                     // during connection creation it is possible than next point will be changed from sortedLine[0]
                     // Main reason - Z changed or line is too short by Z axis
@@ -243,8 +244,10 @@ namespace ChangeSysPath.CalculationObjects
                     // and that means that line need to be replaced by segments as well
                     updatedStartPoint = GetLastPointFromLines(connectionSegments.ToList());
                 }
+                else { updatedStartPoint = checkPoint; };
 
-                var lineSegments = CreateLineByPoints(updatedStartPoint, sortedLine[1]);
+
+                    var lineSegments = CreateLineByPoints(updatedStartPoint, sortedLine[1]);
                 if (lineSegments != null)
                 {
                     lines.AddRange(lineSegments);

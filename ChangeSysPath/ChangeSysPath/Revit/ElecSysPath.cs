@@ -49,7 +49,6 @@ namespace ChangeSysPath.Revit
             }
         }
 
-
         /// <summary>
         /// Changes the path for a single selected object by retrieving and filtering associated electrical systems or circuits.
         /// Throws exceptions if the ElementId is invalid or no circuits are found for non-panel elements.
@@ -65,7 +64,6 @@ namespace ChangeSysPath.Revit
 
             // Be sure that Net is empty even from previous state
             List<ElSys> elSysObjectsList = new List<ElSys>();
-
 
             Queue<TrayNet> sysTrayNets = new Queue<TrayNet>();
 
