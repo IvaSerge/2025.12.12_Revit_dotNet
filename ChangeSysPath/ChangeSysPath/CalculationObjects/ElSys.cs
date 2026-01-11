@@ -10,7 +10,7 @@ namespace ChangeSysPath.CalculationObjects
         public List<FamilyInstance> SortedCiruitElements { get; set; }
         public FamilyInstance RvtBoard { get; set; }
         public string[] NetNamesList { get; private set; }
-        public XYZ[] Path {  get; private set; }
+        public XYZ[] Path { get; private set; }
 
         public ElSys(ElectricalSystem rvtElSys)
         {
@@ -29,12 +29,44 @@ namespace ChangeSysPath.CalculationObjects
             var allSysNets = new List<List<XYZ[]>>();
             XYZ[] startPoint = [this.FindConnectorOrigin(this.SortedCiruitElements.First())];
 
-            var startPointList = new List<XYZ[]>();
-            startPointList.Add(startPoint);
-
-            List<List<XYZ[]>> netPoints = FindTrayRuns();
+            var startPointList = new List<XYZ[]> { startPoint };
+            List<List<XYZ[]>> netPoints = new List<List<XYZ[]>>();
 
             var elementPoints = new List<XYZ[]>();
+            PathFinder pathFinder = new PathFinder();
+
+            // Add additional element poins sorting
+            // I can't find other method to find nearest path but to get pathes for each point separately.
+            // When the shortest path found for first point, other points need to be sorted baised on this first point
+            if (this.SortedCiruitElements.Count > 2)
+            {
+                // For each element find path
+                // As the first element for sorting get the element with shortest path
+                // Update SortedCircuitElements by first element
+
+                FamilyInstance firstInstance = this.SortedCiruitElements[1];
+                double minLengthToElement = double.MaxValue;
+                foreach (FamilyInstance elem in  this.SortedCiruitElements.Skip(1))
+                {
+                    XYZ[] tempInsertPoint = [this.FindConnectorOrigin(elem)];
+                    List<List<XYZ[]>> tempNetPoints = FindTrayRuns(tempInsertPoint.First());
+                    var temporaryNets = new List<List<XYZ[]>> { startPointList };
+                    temporaryNets.AddRange(tempNetPoints);
+                    temporaryNets.Add(new List<XYZ[]> { tempInsertPoint });
+                    XYZ[] tempPath = pathFinder.BuildPath(temporaryNets);
+                    double lengthToElement = pathFinder.GetPathLengthByPointList(tempPath);
+                    if (lengthToElement < minLengthToElement)
+                    {
+                        minLengthToElement = lengthToElement;
+                        firstInstance = elem;
+                        netPoints = tempNetPoints;
+                    }
+                }
+
+                this.GetSortedElementsByFirstPoint(this.FindConnectorOrigin(firstInstance));
+
+            }
+
             foreach (FamilyInstance elem in this.SortedCiruitElements.Skip(1))
             {
                 XYZ[] insertPoint = [this.FindConnectorOrigin(elem)];
@@ -45,17 +77,15 @@ namespace ChangeSysPath.CalculationObjects
             allSysNets.AddRange(netPoints);
             allSysNets.Add(elementPoints);
 
-            PathFinder pathFinder = new PathFinder();
             this.Path = pathFinder.BuildPath(allSysNets);
         }
 
         /// <summary>
         /// Search for cable tryas, that cabel pulled through
         /// </summary>
-        public List<List<XYZ[]>> FindTrayRuns()
+        public List<List<XYZ[]>> FindTrayRuns(XYZ elSysTrayEnd)
         {
             XYZ elSysTrayStart = this.FindConnectorOrigin(this.SortedCiruitElements[0]); // Electrical panel as starting point
-            XYZ elSysTrayEnd = this.FindConnectorOrigin(this.SortedCiruitElements[1]); // First cirtuit Elemet as end of trays run
             string[] routNames = this.NetNamesList;
             var trayRun = new List<XYZ[]>();
             var allRuns = new List<List<XYZ[]>>();
@@ -91,8 +121,8 @@ namespace ChangeSysPath.CalculationObjects
                 Element endElement = currentNet.GetNearestElementByPoint(endPoint);
 
                 /// It is only one element
-                if ( startElement == endElement)
-                { 
+                if (startElement == endElement)
+                {
                     XYZ[] elemetPoints = TrayNet.GetLocationPoint(startElement);
                     trayRun.Add(elemetPoints);
                     testInstancesList.Add(startElement);
@@ -102,8 +132,8 @@ namespace ChangeSysPath.CalculationObjects
                 else
                 {
                     List<string> pathId = currentNet.NetGraph.FindShortestPath(startElement.Id.ToString(), endElement.Id.ToString());
-                    List<Element>runAlongCurrentNet = new List<Element>();
-                    foreach (string idString in  pathId)
+                    List<Element> runAlongCurrentNet = new List<Element>();
+                    foreach (string idString in pathId)
                     {
                         Element trayElement = currentNet.rvtInstances[new ElementId(Int64.Parse(idString))].Item1;
                         XYZ[] elemetPoints = TrayNet.GetLocationPoint(trayElement);
@@ -212,6 +242,101 @@ namespace ChangeSysPath.CalculationObjects
         }
 
         /// <summary>
+        /// Sorts the circuit elements by nearest distance, starting with the base equipment as the first element.
+        /// The second element is the one nearest to the provided firstPoint, and subsequent elements are sorted by nearest distance to the previous one.
+        /// Pre-calculates connector origins for performance optimization.
+        /// </summary>
+        /// <param name="firstPoint">The reference point used to determine the first circuit element after the base equipment.</param>
+        private void GetSortedElementsByFirstPoint(XYZ firstPoint)
+        {
+            // Initialize list of unsorted elements
+            List<FamilyInstance> unsortedMembers = this.RvtElSys.Elements.OfType<FamilyInstance>().ToList();
+
+            // Handle edge cases
+            if (unsortedMembers.Count == 0)
+            {
+                this.SortedCiruitElements = new List<FamilyInstance> { this.RvtBoard };
+                return;
+            }
+
+            if (unsortedMembers.Count == 1)
+            {
+                this.SortedCiruitElements = new List<FamilyInstance> { this.RvtBoard, unsortedMembers[0] };
+                return;
+            }
+
+            // Pre-calculate connector origins for all elements including board
+            var connectorOrigins = new Dictionary<Element, XYZ>();
+            if (this.RvtBoard != null)
+            {
+                connectorOrigins[this.RvtBoard] = FindConnectorOrigin(this.RvtBoard);
+            }
+            foreach (var elem in unsortedMembers)
+            {
+                connectorOrigins[elem] = FindConnectorOrigin(elem);
+            }
+
+            // Initialize sorted list with board
+            List<FamilyInstance> sortedList = new List<FamilyInstance> { this.RvtBoard };
+
+            // Process unsorted elements
+            var remaining = new HashSet<FamilyInstance>(unsortedMembers);
+
+            // Find the first member after board: nearest to firstPoint
+            FamilyInstance nearest = null;
+            double minDistance = double.MaxValue;
+            foreach (FamilyInstance candidate in remaining)
+            {
+                XYZ candidatePoint = connectorOrigins[candidate];
+                if (candidatePoint == null) continue;
+                double dist = firstPoint.DistanceTo(candidatePoint);
+                if (dist < minDistance)
+                {
+                    minDistance = dist;
+                    nearest = candidate;
+                }
+            }
+
+            if (nearest != null)
+            {
+                sortedList.Add(nearest);
+                remaining.Remove(nearest);
+            }
+
+            // Now continue sorting the remaining by nearest to the last sorted
+            while (remaining.Count > 0)
+            {
+                FamilyInstance lastSorted = sortedList[sortedList.Count - 1];
+                nearest = null;
+                minDistance = double.MaxValue;
+
+                // Find the nearest element to the last sorted element
+                foreach (FamilyInstance candidate in remaining)
+                {
+                    double dist = GetDistance(lastSorted, candidate, connectorOrigins);
+                    if (dist < minDistance)
+                    {
+                        minDistance = dist;
+                        nearest = candidate;
+                    }
+                }
+
+                if (nearest != null)
+                {
+                    sortedList.Add(nearest);
+                    remaining.Remove(nearest);
+                }
+                else
+                {
+                    // If no nearest found (unlikely), break to avoid infinite loop
+                    break;
+                }
+            }
+
+            this.SortedCiruitElements = sortedList;
+        }
+
+        /// <summary>
         /// Calculates the distance between two elements using pre-calculated connector origins.
         /// </summary>
         /// <param name="startInst">The starting element.</param>
@@ -275,10 +400,5 @@ namespace ChangeSysPath.CalculationObjects
             }
             return null;
         }
-
-
-
-
-
     }
 }

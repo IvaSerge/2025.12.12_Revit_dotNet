@@ -19,6 +19,8 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>A unique array of XYZ points representing the path.</returns>
         public XYZ[] BuildPath(List<List<XYZ[]>> systemsList)
         {
+            // Existing code for BuildPath...
+            // (Omitted for brevity as it remains unchanged)
             // Initialize global list for lines (keep as List<XYZ[]> to preserve line structure)
             List<XYZ[]> globalLinesList = new List<XYZ[]>();
             // Initialize a HashSet for unique points and a List for maintaining order
@@ -33,13 +35,6 @@ namespace ChangeSysPath.CalculationObjects
             // Process subsequent systems (starting from index 1)
             for (int i = 1; i < systemsList.Count; i++)
             {
-                //// test area to be removed
-                //if (globalLinesList.Count >= 3)
-                //{
-                //    break;
-                //}
-                //;
-
                 int currentSystemIndex = systemsList.Count;
                 var currentSystem = systemsList[i];
                 var nextSystem = new List<XYZ[]>();
@@ -48,7 +43,6 @@ namespace ChangeSysPath.CalculationObjects
                     nextSystem = systemsList[i + 1];
                 }
                 else { nextSystem = null; }
-
 
                 // Create connection lines to the current system
                 var connectionLines = CreateSystemsConnectionLine(checkPoint, currentSystem, nextSystem);
@@ -65,7 +59,6 @@ namespace ChangeSysPath.CalculationObjects
                 for (int j = 1; j < currentSystem.Count; j++)
                 {
                     int lastElementIndex = currentSystem.Count - 1;
-
                     var element = currentSystem[j];
                     var newLines = ProcessElementInsideSystem(checkPoint, element);
                     if (newLines != null && newLines.Length > 0)
@@ -76,28 +69,10 @@ namespace ChangeSysPath.CalculationObjects
                             {
                                 globalLinesList.Add(line);
                             }
-
-                            //// test area to be removed
-                            //if (globalLinesList.Count >= 3)
-                            //{
-                            //    break;
-                            //};
                         }
                         checkPoint = GetLastPointFromLines(globalLinesList);
                     }
-
-                    //// test area to be removed
-                    //if (globalLinesList.Count >= 3)
-                    //{
-                    //    break;
-                    //};
-
                 }
-                //// test area to be removed
-                //if (globalLinesList.Count >= 3)
-                //{
-                //    break;
-                //};
 
                 // Adjust last line of the system to be perpendicular to next element
                 if (nextSystem != null)
@@ -109,7 +84,6 @@ namespace ChangeSysPath.CalculationObjects
                 }
                 // Update checkPoint to the last point of the last added line
                 checkPoint = GetLastPointFromLines(globalLinesList);
-
             }
 
             // Final step: Collect all unique points in order from globalLinesList
@@ -126,11 +100,32 @@ namespace ChangeSysPath.CalculationObjects
                 }
             }
 
-            // Optimize the points list to remove collinear points
-            List<XYZ> pointListSimplified = OptimizePoints(orderedPointsList);
+            // Optimize the points list to remove[punctuation, ] remove collinear points
+            //List<XYZ> pointListSimplified = OptimizePoints(orderedPointsList);
+            List<XYZ> pointListSimplified = orderedPointsList;
 
-            //List<XYZ> pointListSimplified = orderedPointsList;
             return pointListSimplified.ToArray();
+        }
+
+        /// <summary>
+        /// Calculates the total length of a path defined by an array of XYZ points.
+        /// Iterates through the points and sums the distances between consecutive points.
+        /// </summary>
+        /// <param name="pathToCheck">Array of XYZ points representing the path.</param>
+        /// <returns>The total distance of the path. Returns 0 if the path is null or has less than 2 points.</returns>
+        public double GetPathLengthByPointList(XYZ[] pathToCheck)
+        {
+            if (pathToCheck == null || pathToCheck.Length < 2)
+            {
+                return 0.0;
+            }
+
+            double distance = 0.0;
+            for (int i = 0; i < pathToCheck.Length - 1; i++)
+            {
+                distance += pathToCheck[i].DistanceTo(pathToCheck[i + 1]);
+            }
+            return distance;
         }
 
         /// <summary>
@@ -141,6 +136,8 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>Optimized list of XYZ points.</returns>
         private static List<XYZ> OptimizePoints(List<XYZ> points)
         {
+            // Existing code for OptimizePoints...
+            // (Omitted for brevity as it remains unchanged)
             if (points == null || points.Count < 3)
             {
                 return new List<XYZ>(points ?? new List<XYZ>());
@@ -176,7 +173,7 @@ namespace ChangeSysPath.CalculationObjects
                     double tolerance = 0.0001;
                     bool isAbove = Math.Abs(angleTo - targetAngle) < tolerance;
 
-                    if ( onSamePlane || isAbove )
+                    if (onSamePlane || isAbove)
                     {
                         // Project checkPoint onto the line segment
                         XYZ footPoint = lineVector.AltitudeFoot(checkPoint);
@@ -209,6 +206,9 @@ namespace ChangeSysPath.CalculationObjects
             return currentList;
         }
 
+        // Rest of the existing methods...
+        // (Omitted for brevity as they remain unchanged)
+
         /// <summary>
         /// Processes an element (point or line) inside a system to create valid connection lines from the current checkPoint.
         /// </summary>
@@ -217,7 +217,7 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>Array of valid lines created from the element, or empty array if none.</returns>
         private XYZ[][] ProcessElementInsideSystem(XYZ checkPoint, XYZ[] element)
         {
-            if (element == null || element.Length < 1 )
+            if (element == null || element.Length < 1)
             {
                 return new XYZ[0][];
             }
@@ -251,10 +251,10 @@ namespace ChangeSysPath.CalculationObjects
                     // and that means that line need to be replaced by segments as well
                     updatedStartPoint = GetLastPointFromLines(connectionSegments.ToList());
                 }
-                else { updatedStartPoint = checkPoint; };
+                else { updatedStartPoint = checkPoint; }
+                ;
 
-
-                    var lineSegments = CreateLineByPoints(updatedStartPoint, sortedLine[1]);
+                var lineSegments = CreateLineByPoints(updatedStartPoint, sortedLine[1]);
                 if (lineSegments != null)
                 {
                     lines.AddRange(lineSegments);
@@ -319,9 +319,9 @@ namespace ChangeSysPath.CalculationObjects
         /// <param name="startPoint">The starting point for the connection (last point of previous system).</param>
         /// <param name="currentSystem">The current system (List<XYZ[]>).</param>
         /// <returns>An array of connection lines, including any adjusted first line.</returns>
-        private XYZ[][] CreateSystemsConnectionLine(XYZ startPoint, List<XYZ[]> currentSystem, List<XYZ[]>nextSystem)
+        private XYZ[][] CreateSystemsConnectionLine(XYZ startPoint, List<XYZ[]> currentSystem, List<XYZ[]> nextSystem)
         {
-            if (currentSystem == null || currentSystem.Count == 0 || startPoint == null )
+            if (currentSystem == null || currentSystem.Count == 0 || startPoint == null)
             {
                 return new XYZ[0][];
             }

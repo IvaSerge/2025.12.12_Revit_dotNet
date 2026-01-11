@@ -69,7 +69,7 @@ namespace ChangeSysPath.CalculationObjects
             double t = ac.DotProduct(ab) / abLengthSquared;
 
             // Clamp t to [0, 1] to stay within the segment
-            t = Math.Max(0, Math.Min(1, t));
+            //t = Math.Max(0, Math.Min(1, t));
 
             // Compute foot X = Start + t * AB
             XYZ foot = new XYZ(
