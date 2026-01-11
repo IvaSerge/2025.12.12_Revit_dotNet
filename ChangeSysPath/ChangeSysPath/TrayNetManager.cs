@@ -6,36 +6,20 @@ namespace ChangeSysPath
 {
     internal class TrayNetManager
     {
-        // Static field to hold the single instance (lazy initialization)
-        private static TrayNetManager _instance = null;
-
         // Static constants for immutable data
-        private static readonly ElementId TraysCategory = new ElementId(BuiltInCategory.OST_CableTray);
-        private static readonly ElementId FittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
+        private readonly ElementId TraysCategory = new ElementId(BuiltInCategory.OST_CableTray);
+        private readonly ElementId FittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
 
         // Instance fields for dynamic data
         private Document _doc;
         private Dictionary<string, TrayNet> _trayNets;
 
-        // Private constructor to prevent external instantiation
-        private TrayNetManager()
+        // Constructor to prevent external instantiation
+        public TrayNetManager()
         {
             // Initialize instance fields
             _trayNets = new Dictionary<string, TrayNet>();
             _doc = null; // Will be set when needed
-        }
-
-        // Public static property to access the singleton instance (lazy initialization)
-        public static TrayNetManager Instance
-        {
-            get
-            {
-                if (_instance == null)
-                {
-                    _instance = new TrayNetManager();
-                }
-                return _instance;
-            }
         }
 
         // Public properties to access dynamic data
@@ -51,12 +35,12 @@ namespace ChangeSysPath
         }
 
         // Public properties to access constants
-        public static ElementId TraysCategoryId
+        public ElementId TraysCategoryId
         {
             get { return TraysCategory; }
         }
 
-        public static ElementId FittingCategoryId
+        public ElementId FittingCategoryId
         {
             get { return FittingCategory; }
         }

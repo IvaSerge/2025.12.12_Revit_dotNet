@@ -30,7 +30,8 @@ namespace ChangeSysPath
             try
             {
                 Document doc = commandData.Application.ActiveUIDocument.Document;
-                TrayNetManager.Instance.Doc = doc;
+                TrayNetManager netManagerSingletone = new TrayNetManager();
+                netManagerSingletone.Doc = doc;
                 UIDocument uidoc = commandData.Application.ActiveUIDocument;
                 bool shouldReopen = true; // Controls loop-like behavior for Select
 
@@ -118,10 +119,10 @@ namespace ChangeSysPath
                             SetAllPath = vm.SetAllPath
                         };
                         WindowSettings.SaveSettings(window); // Save settings including size/location if handled by WindowSettings
-                        shouldReopen = false; // Stop loop, proceed to main logic
+                        shouldReopen = true; // continue with next object, if needed.
 
                         // Main logic
-                        ElecSysPath.ExecuteLogic(vm, doc);
+                        ElecSysPath.ExecuteLogic(vm, doc, netManagerSingletone);
                         TaskDialog.Show("Main Logic", "Main logic executed after OK.");
                     }
                     else if (vm.SelectWasPressed)
@@ -161,7 +162,6 @@ namespace ChangeSysPath
             finally
             {
                 // Cleanup: Reset the Singleton state at the end of script execution
-                TrayNetManager.Instance.Reset();
             }
         }
     }

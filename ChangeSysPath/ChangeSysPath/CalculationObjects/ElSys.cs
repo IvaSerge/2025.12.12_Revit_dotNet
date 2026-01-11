@@ -24,7 +24,7 @@ namespace ChangeSysPath.CalculationObjects
         /// <summary>
         /// Creates a list of XYZ as path of the net
         /// </summary>
-        public void GetPathPoints()
+        public void GetPathPoints(TrayNetManager trayNetManager)
         {
             var allSysNets = new List<List<XYZ[]>>();
             XYZ[] startPoint = [this.FindConnectorOrigin(this.SortedCiruitElements.First())];
@@ -49,7 +49,7 @@ namespace ChangeSysPath.CalculationObjects
                 foreach (FamilyInstance elem in  this.SortedCiruitElements.Skip(1))
                 {
                     XYZ[] tempInsertPoint = [this.FindConnectorOrigin(elem)];
-                    List<List<XYZ[]>> tempNetPoints = FindTrayRuns(tempInsertPoint.First());
+                    List<List<XYZ[]>> tempNetPoints = FindTrayRuns(tempInsertPoint.First(), trayNetManager);
                     var temporaryNets = new List<List<XYZ[]>> { startPointList };
                     temporaryNets.AddRange(tempNetPoints);
                     temporaryNets.Add(new List<XYZ[]> { tempInsertPoint });
@@ -83,7 +83,7 @@ namespace ChangeSysPath.CalculationObjects
         /// <summary>
         /// Search for cable tryas, that cabel pulled through
         /// </summary>
-        public List<List<XYZ[]>> FindTrayRuns(XYZ elSysTrayEnd)
+        public List<List<XYZ[]>> FindTrayRuns(XYZ elSysTrayEnd, TrayNetManager trayNetManager)
         {
             XYZ elSysTrayStart = this.FindConnectorOrigin(this.SortedCiruitElements[0]); // Electrical panel as starting point
             string[] routNames = this.NetNamesList;
@@ -96,7 +96,7 @@ namespace ChangeSysPath.CalculationObjects
             Queue<TrayNet> sysNets = new Queue<TrayNet>();
             foreach (string routName in routNames)
             {
-                sysNets.Enqueue(TrayNetManager.Instance.TrayNets[routName]);
+                sysNets.Enqueue(trayNetManager.TrayNets[routName]);
             }
 
             XYZ startPoint = elSysTrayStart;

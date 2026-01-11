@@ -14,7 +14,7 @@ namespace ChangeSysPath.Revit
         /// Evaluates conditions and calls the appropriate sub-method.
         /// </summary>
         /// <param name="vm">The MainWindowViewModel containing the state to evaluate.</param>
-        public static void ExecuteLogic(MainWindowViewModel vm, Document doc)
+        public static void ExecuteLogic(MainWindowViewModel vm, Document doc, TrayNetManager trayNetManager)
         {
             
             if (vm == null)
@@ -26,7 +26,7 @@ namespace ChangeSysPath.Revit
             // Condition 1: If IsSingleObjectEnabled is "1", change single object path
             if (vm.IsSingleObjectEnabled == "1")
             {
-                ChangeSingleObjectPath(vm.ElementId, doc);
+                ChangeSingleObjectPath(vm.ElementId, doc, trayNetManager);
             }
             // Condition 2: If CalculateAll is "1", get all paths points
             else if (vm.CalculateAll == "1")
@@ -57,7 +57,7 @@ namespace ChangeSysPath.Revit
         /// <param name="doc">The Revit Document to access elements and systems.</param>
         /// <exception cref="ArgumentException">Thrown when ElementId is invalid or element cannot be found.</exception>
         /// <exception cref="InvalidOperationException">Thrown when no electrical circuits are found for the element.</exception>
-        private static void ChangeSingleObjectPath(string elementIdStr, Document doc)
+        private static void ChangeSingleObjectPath(string elementIdStr, Document doc, TrayNetManager trayNetManager)
         {
             var elecSystemsList = new List<ElectricalSystem>();
             elecSystemsList = ElementGetter.GetElSysByElemIdStr(elementIdStr, doc);
@@ -76,18 +76,18 @@ namespace ChangeSysPath.Revit
                 foreach (string sysTrayName in elSysObject.NetNamesList)
                 {
                     /// Check if net exists
-                    if ( TrayNetManager.Instance.TrayNets != null && TrayNetManager.Instance.TrayNets.ContainsKey(sysTrayName) == true)
+                    if ( trayNetManager.TrayNets != null && trayNetManager.TrayNets.ContainsKey(sysTrayName) == true)
                     {
                         continue;
                     }
                     else
                     {
-                        TrayNet newTrayNet = new TrayNet(sysTrayName);
-                        TrayNetManager.Instance.TrayNets.Add(sysTrayName, newTrayNet);
+                        TrayNet newTrayNet = new TrayNet(sysTrayName, trayNetManager);
+                        trayNetManager.TrayNets.Add(sysTrayName, newTrayNet);
                     }
                 }
 
-                elSysObject.GetPathPoints();
+                elSysObject.GetPathPoints(trayNetManager);
 
                 TestLines.TestLine.CreateLines(doc, elSysObject.Path);
 

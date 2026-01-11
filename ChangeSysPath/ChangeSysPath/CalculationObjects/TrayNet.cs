@@ -13,18 +13,20 @@ namespace ChangeSysPath.CalculationObjects
     /// </summary>
     internal class TrayNet
     {
-        private Document doc = TrayNetManager.Instance.Doc;
-        private ElementId traysCategory = TrayNetManager.TraysCategoryId;
-        private ElementId fittingCategory = TrayNetManager.FittingCategoryId;
-        // public static Dictionary<string, TrayNet> TrayNets { get; set; } = new Dictionary<string, TrayNet>();
+        private Document doc { get; }
+        private ElementId traysCategory { get; }
+        private ElementId fittingCategory { get; }
         public Graph NetGraph { get; private set; }
         public string NetName { get; }
         public Dictionary<ElementId, Tuple<Element, XYZ[]>> rvtInstances { get; set; } = new Dictionary<ElementId, Tuple<Element, XYZ[]>>();
         public XYZ[] pointsOfNet { get; private set; }
 
-        public TrayNet(string netName)
+        public TrayNet(string netName, TrayNetManager trayNetManager)
         {
+            this.doc = trayNetManager.Doc;
             this.NetName = netName;
+            this.traysCategory = trayNetManager.TraysCategoryId;
+            this.fittingCategory = trayNetManager.FittingCategoryId;
             this.GetTrayRelations();
             this.GetAllPointsOfNet();
         }
@@ -103,8 +105,8 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>The XYZ location point, or null if not determinable.</returns>
         public static XYZ[] GetLocationPoint(Element elem)
         {
-            ElementId traysCategory = TrayNetManager.TraysCategoryId;
-            ElementId fittingCategory = TrayNetManager.FittingCategoryId;
+            ElementId traysCategory = new ElementId(BuiltInCategory.OST_CableTray);
+            ElementId fittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
 
             if (elem.Category.Id == traysCategory)
             {
