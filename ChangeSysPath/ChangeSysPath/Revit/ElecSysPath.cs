@@ -89,7 +89,7 @@ namespace ChangeSysPath.Revit
 
                 elSysObject.GetPathPoints(trayNetManager);
 
-                TestLines.TestLine.CreateLines(doc, elSysObject.Path);
+                TestLines.TestLine.CreateLines(doc, elSysObject.Path, trayNetManager);
 
                 // Start a transaction to modify the Revit model
                 using (Transaction trans = new Transaction(doc, "Create System Path"))

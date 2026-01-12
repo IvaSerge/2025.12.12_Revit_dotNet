@@ -38,34 +38,31 @@ namespace ChangeSysPath.CalculationObjects
             // Add additional element poins sorting
             // I can't find other method to find nearest path but to get pathes for each point separately.
             // When the shortest path found for first point, other points need to be sorted baised on this first point
-            if (this.SortedCiruitElements.Count > 2)
+            // For each element find path
+            // As the first element for sorting get the element with shortest path
+            // Update SortedCircuitElements by first element
+
+            FamilyInstance firstInstance = this.SortedCiruitElements[1];
+            double minLengthToElement = double.MaxValue;
+            foreach (FamilyInstance elem in this.SortedCiruitElements.Skip(1))
             {
-                // For each element find path
-                // As the first element for sorting get the element with shortest path
-                // Update SortedCircuitElements by first element
-
-                FamilyInstance firstInstance = this.SortedCiruitElements[1];
-                double minLengthToElement = double.MaxValue;
-                foreach (FamilyInstance elem in  this.SortedCiruitElements.Skip(1))
+                XYZ[] tempInsertPoint = [this.FindConnectorOrigin(elem)];
+                List<List<XYZ[]>> tempNetPoints = FindTrayRuns(tempInsertPoint.First(), trayNetManager);
+                var temporaryNets = new List<List<XYZ[]>> { startPointList };
+                temporaryNets.AddRange(tempNetPoints);
+                temporaryNets.Add(new List<XYZ[]> { tempInsertPoint });
+                XYZ[] tempPath = pathFinder.BuildPath(temporaryNets);
+                double lengthToElement = pathFinder.GetPathLengthByPointList(tempPath);
+                if (lengthToElement < minLengthToElement)
                 {
-                    XYZ[] tempInsertPoint = [this.FindConnectorOrigin(elem)];
-                    List<List<XYZ[]>> tempNetPoints = FindTrayRuns(tempInsertPoint.First(), trayNetManager);
-                    var temporaryNets = new List<List<XYZ[]>> { startPointList };
-                    temporaryNets.AddRange(tempNetPoints);
-                    temporaryNets.Add(new List<XYZ[]> { tempInsertPoint });
-                    XYZ[] tempPath = pathFinder.BuildPath(temporaryNets);
-                    double lengthToElement = pathFinder.GetPathLengthByPointList(tempPath);
-                    if (lengthToElement < minLengthToElement)
-                    {
-                        minLengthToElement = lengthToElement;
-                        firstInstance = elem;
-                        netPoints = tempNetPoints;
-                    }
+                    minLengthToElement = lengthToElement;
+                    firstInstance = elem;
+                    netPoints = tempNetPoints;
                 }
-
-                this.GetSortedElementsByFirstPoint(this.FindConnectorOrigin(firstInstance));
-
             }
+
+            this.GetSortedElementsByFirstPoint(this.FindConnectorOrigin(firstInstance));
+
 
             foreach (FamilyInstance elem in this.SortedCiruitElements.Skip(1))
             {

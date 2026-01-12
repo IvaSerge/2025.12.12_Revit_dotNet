@@ -1,13 +1,15 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
+using System.Collections.Generic;
 
 namespace ChangeSysPath.TestLines
 {
     internal class TestLine
     {
-        public static void CreateLines(Document doc, XYZ[] points)
+        public static void CreateLines(Document doc, XYZ[] points, TrayNetManager trayNetManager)
         {
+            var linesListId = new List<ElementId>();
             // Check if the points array has at least 2 elements to form at least one line
             if (points == null || points.Length < 2)
             {
@@ -60,7 +62,8 @@ namespace ChangeSysPath.TestLines
                         SketchPlane sketchPlane = SketchPlane.Create(doc, plane);
 
                         // Create a model curve using the line and the sketch plane
-                        doc.Create.NewModelCurve(line, sketchPlane);
+                        ModelCurve newLine = doc.Create.NewModelCurve(line, sketchPlane);
+                        trayNetManager.LinesInModel.Add(newLine.Id);
                     }
 
                     trans.Commit();
@@ -69,6 +72,40 @@ namespace ChangeSysPath.TestLines
                 {
                     trans.RollBack();
                     TaskDialog.Show("Error", $"Failed to create lines: {ex.Message}");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Deletes a list of Revit elements by their ElementIds within a single transaction.
+        /// </summary>
+        /// <param name="doc">The active Revit Document.</param>
+        /// <param name="listOfElementIds">A list of ElementIds of the elements to delete.</param>
+        public static void DeleteRevitElementByIdList(Document doc, List<ElementId> listOfElementIds)
+        {
+            if (listOfElementIds == null || listOfElementIds.Count == 0)
+            {
+                return;
+            }
+
+            using (Transaction trans = new Transaction(doc, "Delete Elements"))
+            {
+                trans.Start();
+                try
+                {
+                    foreach (ElementId elemId in listOfElementIds)
+                    {
+                        if (elemId != null && elemId != ElementId.InvalidElementId)
+                        {
+                            doc.Delete(elemId);
+                        }
+                    }
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    trans.RollBack();
+                    TaskDialog.Show("Error", $"Failed to delete elements: {ex.Message}");
                 }
             }
         }

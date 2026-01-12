@@ -13,6 +13,7 @@ namespace ChangeSysPath
         // Instance fields for dynamic data
         private Document _doc;
         private Dictionary<string, TrayNet> _trayNets;
+        public List<ElementId> LinesInModel = new List<ElementId>();
 
         // Constructor to prevent external instantiation
         public TrayNetManager()

@@ -101,8 +101,8 @@ namespace ChangeSysPath.CalculationObjects
             }
 
             // Optimize the points list to remove[punctuation, ] remove collinear points
-            //List<XYZ> pointListSimplified = OptimizePoints(orderedPointsList);
-            List<XYZ> pointListSimplified = orderedPointsList;
+            List<XYZ> pointListSimplified = OptimizePoints(orderedPointsList);
+            //List<XYZ> pointListSimplified = orderedPointsList;
 
             return pointListSimplified.ToArray();
         }
@@ -505,6 +505,9 @@ namespace ChangeSysPath.CalculationObjects
             {
                 connectionLines.AddRange(firstConnectionSegments);
             }
+
+            // TODO: In script logic there is possible, that connection line may be too short and return null
+            // Connection lines need to be checked here
 
             // The line itself (already sorted/adjusted) - wrap in CreateLineByPoints for consistency (e.g., Z adjustments)
             var targetLineSegments = CreateLineByPoints(lineStart, lineEnd);

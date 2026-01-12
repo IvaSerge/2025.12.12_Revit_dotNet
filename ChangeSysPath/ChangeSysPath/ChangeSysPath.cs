@@ -3,6 +3,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using ChangeSysPath.Revit;
+using ChangeSysPath.TestLines;
 using ChangeSysPath.ViewModel;
 using ChangeSysPathWindow;
 using System.Windows;
@@ -147,7 +148,11 @@ namespace ChangeSysPath
                     {
                         // Cancel pressed (assuming !OkWasPressed && !SelectWasPressed): Close without saving
                         shouldReopen = false; // Stop loop, exit without saving
-                        // Explicitly do NOT call WindowSettings.SaveSettings(window)
+                                              // Explicitly do NOT call WindowSettings.SaveSettings(window)
+
+                        // delete lines from singletone
+                        TestLine.DeleteRevitElementByIdList(doc, netManagerSingletone.LinesInModel);
+
                     }
                 }
 
