@@ -509,6 +509,20 @@ namespace ChangeSysPath.CalculationObjects
             // TODO: In script logic there is possible, that connection line may be too short and return null
             // Connection lines need to be checked here
 
+            // if firstConnectionSegment is null (too short)
+            // coordinates of LineStart and LineEnd need to be adjusted according with start point
+            // The most critical - if LineEnd is almost above startPoint
+            bool isVertical = startPoint.Z != lineEnd.Z;
+            if (firstConnectionSegments == null && isVertical)
+            {
+                // return adjusted line with coordinates that exactly above start point
+                var returnList = new List<XYZ[]>();
+                XYZ[] newVerticalLine = new XYZ[] { startPoint, new XYZ(startPoint.X, startPoint.Y, lineEnd.Z) };
+                returnList.Add(newVerticalLine);
+                return returnList.ToArray();
+            }
+
+
             // The line itself (already sorted/adjusted) - wrap in CreateLineByPoints for consistency (e.g., Z adjustments)
             var targetLineSegments = CreateLineByPoints(lineStart, lineEnd);
             if (targetLineSegments != null && targetLineSegments.Length > 0)
