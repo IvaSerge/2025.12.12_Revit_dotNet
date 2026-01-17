@@ -3,7 +3,7 @@
 	<AddIn Type="Command">
 		<Name>CalculateEstimatedLoad</Name>
 		<Assembly>CalculateEstimatedLoad\CalculateEstimatedLoad.dll</Assembly>
-		<FullClassName>CalculateEstimatedLoad.Command</FullClassName>
+		<FullClassName>CalculateEstimatedLoad</FullClassName>
 		<AddInId>6F5A8D3B-5C2E-4A1F-B8D9-7E2C1F3A9B4D</AddInId>
 		<VendorId>SI</VendorId>
 	</AddIn>
