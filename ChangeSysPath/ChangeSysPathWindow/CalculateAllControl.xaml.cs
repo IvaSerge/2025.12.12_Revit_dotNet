@@ -4,12 +4,8 @@ using System.Windows.Input;
 
 namespace ChangeSysPathWindow
 {
-    /// <summary>
-    /// Interaction logic for CalculateAllControl.xaml
-    /// </summary>
     public partial class CalculateAllControl : UserControl
     {
-        // Dependency Property for RadioButton IsChecked (IsEnabled)
         public static readonly DependencyProperty IsRBEnabledProperty =
             DependencyProperty.Register("IsRBEnabled", typeof(bool), typeof(CalculateAllControl), new PropertyMetadata(false));
 
@@ -19,7 +15,6 @@ namespace ChangeSysPathWindow
             set { SetValue(IsRBEnabledProperty, value); }
         }
 
-        // Dependency Property for GroupName of RadioButton
         public static readonly DependencyProperty GroupNameProperty =
             DependencyProperty.Register("GroupName", typeof(string), typeof(CalculateAllControl), new PropertyMetadata(string.Empty));
 
@@ -29,7 +24,6 @@ namespace ChangeSysPathWindow
             set { SetValue(GroupNameProperty, value); }
         }
 
-        // Dependency Properties for Checkboxes
         public static readonly DependencyProperty SetTrayParamsProperty =
             DependencyProperty.Register("SetTrayParams", typeof(string), typeof(CalculateAllControl), new PropertyMetadata("0"));
 
@@ -40,7 +34,7 @@ namespace ChangeSysPathWindow
         }
 
         public static readonly DependencyProperty CheckHealthProperty =
-            DependencyProperty.Register("CheckHealth", typeof(string), typeof(CalculateAllControl), new PropertyMetadata("0"));
+            DependencyProperty.Register("CheckHealth", typeof(string), typeof(CalculateAllControl), new PropertyMetadata("0", OnCheckHealthChanged));
 
         public string CheckHealth
         {
@@ -60,17 +54,46 @@ namespace ChangeSysPathWindow
         public CalculateAllControl()
         {
             InitializeComponent();
+            chkCheckHealth.Checked += ChkCheckHealth_CheckedChanged;
+            chkCheckHealth.Unchecked += ChkCheckHealth_CheckedChanged;
+            chkSetTrayParams.Checked += ChkSetTrayParams_CheckedChanged;
+            chkSetTrayParams.Unchecked += ChkSetTrayParams_CheckedChanged;
         }
 
         private void Grid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            // Activate the RadioButton if it's not already checked
             if (EnableRadioButton.IsChecked != true)
             {
                 EnableRadioButton.IsChecked = true;
             }
-            // Let the event propagate (e.g., for CheckBox clicks)
             e.Handled = false;
+        }
+
+        private static void OnCheckHealthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = d as CalculateAllControl;
+            if (control != null && e.NewValue.ToString() == "0")
+            {
+                control.SetTrayParams = "0";
+                control.SetAllPath = "0";
+            }
+        }
+
+        private void ChkCheckHealth_CheckedChanged(object sender, RoutedEventArgs e)
+        {
+            if (chkCheckHealth.IsChecked != true)
+            {
+                chkSetTrayParams.IsChecked = false;
+                chkSetAllPaths.IsChecked = false;
+            }
+        }
+
+        private void ChkSetTrayParams_CheckedChanged(object sender, RoutedEventArgs e)
+        {
+            if (chkSetTrayParams.IsChecked != true)
+            {
+                chkSetAllPaths.IsChecked = false;
+            }
         }
     }
 }

@@ -14,28 +14,19 @@
     <Grid PreviewMouseLeftButtonDown="Grid_PreviewMouseLeftButtonDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="5"/>
-            <!-- Row 0: Placeholder -->
             <RowDefinition Height="Auto"/>
-            <!-- Row 1: RadioButton and TextBox -->
             <RowDefinition Height="*"/>
             <RowDefinition Height="5"/>
-            <!-- Row 2: Spacer -->
         </Grid.RowDefinitions>
 
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="5"/>
-            <!-- Left spacer -->
             <ColumnDefinition Width="15"/>
-            <!-- RadioButton -->
             <ColumnDefinition Width="5"/>
-            <!-- Spacer -->
             <ColumnDefinition Width="*"/>
-            <!-- Placeholder or TextBox -->
             <ColumnDefinition Width="5"/>
-            <!-- Spacer -->
         </Grid.ColumnDefinitions>
 
-        <!-- Row 1, Column 1: RadioButton -->
         <RadioButton x:Name="EnableRadioButton" 
                      Grid.Row="1"
                      Grid.Column="1"
@@ -44,21 +35,16 @@
                      GroupName="{Binding GroupName, RelativeSource={RelativeSource AncestorType=UserControl}}"
                      IsChecked="{Binding IsRBEnabled, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
 
-        <!-- Row 1, Column 3: Placeholder Text -->
         <TextBlock Grid.Row="1" Grid.Column="3"
                    Text="Calculate all circuits"
                    Margin="0,0,5,0"
                    VerticalAlignment="Center"/>
 
-        <!-- Row 2, Column 3: Checkboxes -->
         <StackPanel Grid.Row="2" Grid.Column="3" VerticalAlignment="Top">
-            <CheckBox x:Name="chkSetTrayParams"
-                      Content="Set Tray Parameters"
+            <CheckBox x:Name="chkCheckHealth"
+                      Content="Check Model Health"
                       Margin="0,0,0,5"
-                      IsChecked="{
-                            Binding SetTrayParams,
-                            RelativeSource={RelativeSource AncestorType=UserControl},
-                            Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}">
+                      IsChecked="{Binding CheckHealth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Setter Property="IsEnabled" Value="False"/>
@@ -71,21 +57,21 @@
                 </CheckBox.Style>
             </CheckBox>
 
-            <CheckBox x:Name="chkCheckHealth"
-                      Content="Check Model Health"
+            <CheckBox x:Name="chkSetTrayParams"
+                      Content="Set Tray Parameters"
                       Margin="0,0,0,5"
-                      IsChecked="{
-                                  Binding CheckHealth,
-                                  RelativeSource={RelativeSource AncestorType=UserControl},
-                                  Converter={StaticResource StringToBooleanConverter},
-                                  Mode=TwoWay}">
+                      IsChecked="{Binding SetTrayParams, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Setter Property="IsEnabled" Value="False"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True"/>
+                                    <Condition Binding="{Binding IsChecked, ElementName=chkCheckHealth}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
                                 <Setter Property="IsEnabled" Value="True"/>
-                            </DataTrigger>
+                            </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
                 </CheckBox.Style>
@@ -94,23 +80,23 @@
             <CheckBox x:Name="chkSetAllPaths"
                       Content="Change All System Paths in Model"
                       Margin="0,0,0,5"
-                      IsChecked="{
-                                    Binding SetAllPath,
-                                    RelativeSource={RelativeSource AncestorType=UserControl},
-                                    Converter={StaticResource StringToBooleanConverter},
-                                    Mode=TwoWay}">
+                      IsChecked="{Binding SetAllPath, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource StringToBooleanConverter}, Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Setter Property="IsEnabled" Value="False"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True">
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsChecked, ElementName=EnableRadioButton}" Value="True"/>
+                                    <Condition Binding="{Binding IsChecked, ElementName=chkCheckHealth}" Value="True"/>
+                                    <Condition Binding="{Binding IsChecked, ElementName=chkSetTrayParams}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
                                 <Setter Property="IsEnabled" Value="True"/>
-                            </DataTrigger>
+                            </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
                 </CheckBox.Style>
             </CheckBox>
         </StackPanel>
-
     </Grid>
 </UserControl>
