@@ -30,7 +30,7 @@
 
             <!-- OK Button -->
             <Button Grid.Row="1" Grid.Column="1" 
-                    Content="OK" 
+                    Content="Start" 
                     Padding="10,5" 
                     Margin="0,0,0,0"
                     VerticalAlignment="Top"
@@ -39,7 +39,7 @@
 
             <!-- Cancel Button -->
             <Button Grid.Row="1" Grid.Column="3" 
-                    Content="Cancel" 
+                    Content="Done" 
                     Padding="10,5" 
                     Margin="0,0,0,0"
                     VerticalAlignment="Top"
