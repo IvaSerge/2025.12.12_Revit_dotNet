@@ -4,6 +4,7 @@ using Autodesk.Revit.UI;
 using ChangeSysPath.ViewModel;
 using ChangeSysPathWindow;
 using ChangeSysPath.CalculationObjects;
+using ChangeSysPath.CalculateAll;
 
 namespace ChangeSysPath.Revit
 {
@@ -40,7 +41,7 @@ namespace ChangeSysPath.Revit
                 }
                 if (vm.CheckHealth == "1")
                 {
-                    CheckHealth();
+                    CheckHealth.CheckTraySysHealth(doc, trayNetManager);
                 }
                 if (vm.SetAllPath == "0")
                 {
@@ -123,14 +124,6 @@ namespace ChangeSysPath.Revit
         private static void SetTrayParams()
         {
             // TODO: Implement logic for setting tray parameters
-        }
-
-        /// <summary>
-        /// Checks the health of the paths or system. (Dummy method)
-        /// </summary>
-        private static void CheckHealth()
-        {
-            // TODO: Implement logic for checking health
         }
 
         /// <summary>

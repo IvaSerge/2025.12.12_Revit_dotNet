@@ -224,7 +224,7 @@ namespace ChangeSysPath.CalculationObjects
             /// Because number of trays and fittings in description parameter not equal to actuall found net.
             if (checkedIds.Count != this.rvtInstances.Count)
             {
-                throw new Exception($"Elements not belonging to the system found. Check: {netName}");
+                throw new Exception($"Duplicates of sytem found. Check: {netName}");
             }
 
             /// Create Graph based by relations

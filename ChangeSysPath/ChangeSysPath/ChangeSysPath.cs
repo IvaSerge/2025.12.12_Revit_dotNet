@@ -124,7 +124,7 @@ namespace ChangeSysPath
 
                         // Main logic
                         ElecSysPath.ExecuteLogic(vm, doc, netManagerSingletone);
-                        TaskDialog.Show("Main Logic", "Main logic executed after OK.");
+                        TaskDialog.Show("Main Logic", "DONE. The script executed without errors");
                     }
                     else if (vm.SelectWasPressed)
                     {

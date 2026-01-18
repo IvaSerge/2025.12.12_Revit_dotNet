@@ -1,6 +1,7 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using ElementGetter;
+using System.Windows.Controls;
 
 namespace ChangeSysPath.Revit
 {
@@ -53,7 +54,7 @@ namespace ChangeSysPath.Revit
                     throw new InvalidOperationException($"No electrical circuits found. Check object: {elementIdStr}");
                 }
 
-            // Step 5: Filter circuits based on conditions
+                // Step 5: Filter circuits based on conditions
                 elecSystemsList = circuits.Where(x =>
                     x.BaseEquipment != null &&
                     x.CircuitType == CircuitType.Circuit &&
@@ -64,6 +65,12 @@ namespace ChangeSysPath.Revit
             // Step 6: Return the filtered list of electrical systems
             return elecSystemsList;
         }
-
+        public static FilteredElementCollector GetAllTraysCollector(Document doc)
+        {
+            FilteredElementCollector collector = new FilteredElementCollector(doc)
+                .OfCategory(BuiltInCategory.OST_CableTray)
+                .WhereElementIsNotElementType();
+            return collector;
+        }
     }
 }
