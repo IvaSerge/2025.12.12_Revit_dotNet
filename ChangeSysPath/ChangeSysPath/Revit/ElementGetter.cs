@@ -72,5 +72,13 @@ namespace ChangeSysPath.Revit
                 .WhereElementIsNotElementType();
             return collector;
         }
+
+        public static FilteredElementCollector GetAllElSys(Document doc)
+        {
+            FilteredElementCollector collector = new FilteredElementCollector(doc)
+                .OfCategory(BuiltInCategory.OST_ElectricalCircuit)
+                .WhereElementIsNotElementType();
+            return collector;
+        }
     }
 }

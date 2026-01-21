@@ -362,13 +362,10 @@ namespace ChangeSysPath.CalculationObjects
             // Handle Electrical Equipment separately
             if (inst.Category.Id == new ElementId(BuiltInCategory.OST_ElectricalEquipment))
             {
-                foreach (Connector con in inst.MEPModel.ConnectorManager.Connectors)
-                {
-                    if (con.Domain == Domain.DomainElectrical)
-                    {
-                        return con.Origin;
-                    }
-                }
+                // For electrical panel there is exception.
+                // Location point of Family (not connector) need to be provided as start point of circuits
+                LocationPoint locPoint = inst.Location as LocationPoint;
+                return locPoint.Point;
             }
 
             // Handle other elements

@@ -1,8 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using ChangeSysPath.CalculationObjects;
-using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 
@@ -12,8 +10,22 @@ namespace ChangeSysPath.CalculateAll
     {
         public static void CheckTraySysHealth(Autodesk.Revit.DB.Document doc, TrayNetManager trayNetManager)
         {
+            List<string> cableNetErrorList = CableTrayNetsChecker(doc, trayNetManager);
+            List<string> circuitsErrorList = CircuitsChecker(doc, trayNetManager);
+
+            var allErrorList = new List<string>();
+            allErrorList.AddRange(cableNetErrorList);
+            allErrorList.AddRange(circuitsErrorList);
+            if (allErrorList.Count > 0)
+            {
+                ErrorLogWiter(allErrorList);
+            }
+        }
+
+        private static List<string> CableTrayNetsChecker(Document doc, TrayNetManager trayNetManager)
+        {
             // List to store error messages
-            List<string> errorLog = new List<string>();
+            List<string> netErrorLog = new List<string>();
 
             // Get filteredElementCollector contained trays
             FilteredElementCollector collector = ChangeSysPath.Revit.ElementGetter.GetAllTraysCollector(doc);
@@ -36,7 +48,7 @@ namespace ChangeSysPath.CalculateAll
                     if (cableTrayNetString.Contains("-"))
                     {
                         string errorMsg = $"Net contains '-' symbol for Cable Tray: {cableTrayNetString}";
-                        errorLog.Add(errorMsg);
+                        netErrorLog.Add(errorMsg);
                         throw new ArgumentException(errorMsg);
                     }
 
@@ -55,11 +67,89 @@ namespace ChangeSysPath.CalculateAll
                 }
                 catch (Exception ex)
                 {
-                    trayNetManager.TrayNets.Add(cableTrayNetString, null);
-                    errorLog.Add($"{ex.Message}");
+                    TrayNet emptyTrayNet = new TrayNet(cableTrayNetString);
+                    trayNetManager.TrayNets.Add(cableTrayNetString, emptyTrayNet);
+                    netErrorLog.Add($"{ex.Message}");
+                }
+            }
+            return netErrorLog;
+        }
+
+        private static List<string> CircuitsChecker(Document doc, TrayNetManager trayNetManager)
+        {
+            // List to store error messages
+            List<string> circuitErrorLog = new List<string>();
+
+            // Get filteredElementCollector contained trays
+            FilteredElementCollector elSysCollector = ChangeSysPath.Revit.ElementGetter.GetAllElSys(doc);
+
+            // Foreach tray read parameter "Cable Tray ID"
+            foreach (Element elem in elSysCollector)
+            {
+
+                ElectricalSystem electricalSystem = elem as ElectricalSystem;
+                ElSys newElSys = null;
+                try
+                {
+                    newElSys = new ChangeSysPath.CalculationObjects.ElSys(electricalSystem);
+                }
+                catch { continue; };
+
+                // checkNetIDs
+                string[] trayIdsBySys = null;
+                if (newElSys != null)
+                {
+                    try
+                    {
+                        trayIdsBySys = newElSys.NetNamesList;
+                    }
+                    catch { continue; }
+
+                }
+
+                if (trayIdsBySys == null || newElSys == null)
+                {
+                    continue;
+                }
+
+                foreach (string traySysName in trayIdsBySys)
+                {
+                    // Check if net not exists - that is mistake. Add this to error log
+                    bool stringIsEmpty = traySysName == null || traySysName == string.Empty || traySysName == "";
+                    bool traySysExists = false;
+                    if (!stringIsEmpty)
+                    {
+                        try
+                        {
+                            traySysExists = trayNetManager.TrayNets.ContainsKey(traySysName);
+                        }
+                        catch
+                        {
+                            continue;
+                        }
+                    }
+
+
+                    if (!traySysExists)
+                    {
+                        long circuitId = -1;
+                        try
+                        {
+                            circuitId = electricalSystem.Id.Value;
+                        }
+                        catch { circuitId = -1; }
+
+                        circuitErrorLog.Add($"Net not found. Check Net name: {traySysName} in circuit: {electricalSystem.Id.Value}");
+                    }
                 }
             }
 
+            return circuitErrorLog;
+            //return new List<string>();
+        }
+
+        private static void ErrorLogWiter(List<string> totalErrorLog)
+        {
             // Save errors to log file in the current DLL execution directory
             try
             {
@@ -68,13 +158,38 @@ namespace ChangeSysPath.CalculateAll
                 string directory = Path.GetDirectoryName(dllPath);
                 string logFilePath = Path.Combine(directory, "tray_net_.log");
 
+                // Clear duplicates from totalErrorLog and sort alphabetically
+                var uniqueErrorLog = totalErrorLog.Distinct().ToList();
+                uniqueErrorLog.Sort();
+
                 // Write errors to the log file
-                File.WriteAllLines(logFilePath, errorLog);
+                File.WriteAllLines(logFilePath, uniqueErrorLog);
+
+                // Open tray_net_.log in the default text editor (e.g., Notepad) if not already open
+                try
+                {
+                    // Check if the file exists before attempting to open it
+                    if (File.Exists(logFilePath))
+                    {
+                        // Use Process.Start to open the file with the default associated application
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = logFilePath,
+                            UseShellExecute = true // This ensures the default application is used
+                        });
+                    }
+                }
+                catch (Exception openEx)
+                {
+                    // If the file is already open or there's another issue, log the error silently or handle as needed
+                    // Since we can't add to the log file being opened, this could be output to a message box or ignored
+                    System.Diagnostics.Debug.WriteLine($"Failed to open log file: {openEx.Message}");
+                }
             }
             catch (Exception ex)
             {
-                // If there's an error writing to the log file, add it as a comment or handle it as needed
-                throw new ArgumentException(ex.Message);
+                // If there's an error writing to the log file, throw an exception with details
+                throw new ArgumentException($"Failed to write to log file: {ex.Message}");
             }
         }
     }

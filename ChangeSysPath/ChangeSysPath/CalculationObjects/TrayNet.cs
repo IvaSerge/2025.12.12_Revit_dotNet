@@ -21,6 +21,12 @@ namespace ChangeSysPath.CalculationObjects
         public Dictionary<ElementId, Tuple<Element, XYZ[]>> rvtInstances { get; set; } = new Dictionary<ElementId, Tuple<Element, XYZ[]>>();
         public XYZ[] pointsOfNet { get; private set; }
 
+        // Simplified constructor
+        public TrayNet(string netName)
+        {
+            this.NetName = netName;
+        }
+
         public TrayNet(string netName, TrayNetManager trayNetManager)
         {
             this.doc = trayNetManager.Doc;
