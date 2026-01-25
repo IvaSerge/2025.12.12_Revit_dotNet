@@ -8,10 +8,11 @@ namespace ChangeSysPath.CalculateAll
 {
     internal class CheckHealth
     {
-        public static void CheckTraySysHealth(Autodesk.Revit.DB.Document doc, TrayNetManager trayNetManager)
+        public static bool CheckTraySysHealth(Autodesk.Revit.DB.Document doc, TrayNetManager trayNetManager)
         {
             List<string> cableNetErrorList = CableTrayNetsChecker(doc, trayNetManager);
             List<string> circuitsErrorList = CircuitsChecker(doc, trayNetManager);
+            bool errorsFound = false;
 
             var allErrorList = new List<string>();
             allErrorList.AddRange(cableNetErrorList);
@@ -19,7 +20,10 @@ namespace ChangeSysPath.CalculateAll
             if (allErrorList.Count > 0)
             {
                 ErrorLogWiter(allErrorList);
+                errorsFound = true;
             }
+
+            return errorsFound;
         }
 
         private static List<string> CableTrayNetsChecker(Document doc, TrayNetManager trayNetManager)
@@ -145,7 +149,6 @@ namespace ChangeSysPath.CalculateAll
             }
 
             return circuitErrorLog;
-            //return new List<string>();
         }
 
         private static void ErrorLogWiter(List<string> totalErrorLog)

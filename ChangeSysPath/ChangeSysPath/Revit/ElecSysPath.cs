@@ -28,25 +28,34 @@ namespace ChangeSysPath.Revit
             if (vm.IsSingleObjectEnabled == "1")
             {
                 ChangeSingleObjectPath(vm.ElementId, doc, trayNetManager);
+                TaskDialog.Show("Single Path", "The script executed without errors");
+
             }
             // Condition 2: If CalculateAll is "1", get all paths points
             else if (vm.CalculateAll == "1")
             {
-                GetAllPathsPoints();
-
-                // Nested conditions under CalculateAll = "1"
-                if (vm.SetTrayParams == "1")
-                {
-                    SetTrayParams();
-                }
                 if (vm.CheckHealth == "1")
                 {
-                    CheckHealth.CheckTraySysHealth(doc, trayNetManager);
+                    bool errorsFound = false;
+                    errorsFound = CheckHealth.CheckTraySysHealth(doc, trayNetManager);
+                    if (errorsFound)
+                    {
+                        throw new InvalidOperationException($"Errors in model found. Resolve the errors before continue");
+                    }
+
                 }
-                if (vm.SetAllPath == "0")
+
+                if (vm.SetTrayParams == "1")
+                {
+                    SetTrayParameters.SetTrayParamsToRevit(doc, trayNetManager);
+                }
+
+                if (vm.SetAllPath == "1")
                 {
                     SetAllPaths();
                 }
+
+                TaskDialog.Show("Calculate All", "The script executed without errors");
             }
         }
 
@@ -108,22 +117,6 @@ namespace ChangeSysPath.Revit
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// Retrieves all paths and points for calculation. (Dummy method)
-        /// </summary>
-        private static void GetAllPathsPoints()
-        {
-            // TODO: Implement logic for getting all paths and points
-        }
-
-        /// <summary>
-        /// Sets tray parameters for paths. (Dummy method)
-        /// </summary>
-        private static void SetTrayParams()
-        {
-            // TODO: Implement logic for setting tray parameters
         }
 
         /// <summary>
