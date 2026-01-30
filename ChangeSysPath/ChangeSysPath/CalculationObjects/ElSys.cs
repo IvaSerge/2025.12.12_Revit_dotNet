@@ -18,7 +18,6 @@ namespace ChangeSysPath.CalculationObjects
             this.RvtElSys = rvtElSys;
             this.RvtBoard = rvtElSys.BaseEquipment;
             this.GetTrayIds();
-            this.GetSortedElements();
         }
 
         /// <summary>
@@ -174,7 +173,7 @@ namespace ChangeSysPath.CalculationObjects
         /// Pre-calculates connector origins for performance optimization.
         /// </summary>
         /// <returns>A sorted List<Element> starting with the base equipment.</returns>
-        private void GetSortedElements()
+        public void GetSortedElements()
         {
             // Initialize list of unsorted elements
             List<FamilyInstance> unsortedMembers = this.RvtElSys.Elements.OfType<FamilyInstance>().ToList();

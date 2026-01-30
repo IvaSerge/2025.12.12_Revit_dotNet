@@ -119,8 +119,12 @@ namespace ChangeSysPath.CalculateAll
                 foreach (string traySysName in trayIdsBySys)
                 {
                     // Check if net not exists - that is mistake. Add this to error log
-                    bool stringIsEmpty = traySysName == null || traySysName == string.Empty || traySysName == "";
+                    // Exclude electrical system with "NA"
+                    bool stringIsEmpty = traySysName == null || traySysName == string.Empty || traySysName == "" || traySysName == "NA";
                     bool traySysExists = false;
+
+                    if (stringIsEmpty) { continue; }
+
                     if (!stringIsEmpty)
                     {
                         try
@@ -133,7 +137,6 @@ namespace ChangeSysPath.CalculateAll
                         }
                     }
 
-
                     if (!traySysExists)
                     {
                         long circuitId = -1;
@@ -145,6 +148,7 @@ namespace ChangeSysPath.CalculateAll
 
                         circuitErrorLog.Add($"Net not found. Check Net name: {traySysName} in circuit: {electricalSystem.Id.Value}");
                     }
+                    trayNetManager.ElectricalSystems.Add(newElSys);
                 }
             }
 

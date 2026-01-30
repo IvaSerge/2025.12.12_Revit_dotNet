@@ -14,6 +14,7 @@ namespace ChangeSysPath
         private Document _doc;
         private Dictionary<string, TrayNet> _trayNets;
         public List<ElementId> LinesInModel = new List<ElementId>();
+        public List<ElSys> ElectricalSystems = new List<ElSys>();
 
         // Constructor to prevent external instantiation
         public TrayNetManager()

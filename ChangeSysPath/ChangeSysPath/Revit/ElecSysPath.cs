@@ -80,6 +80,7 @@ namespace ChangeSysPath.Revit
             foreach (ElectricalSystem elecSystem in elecSystemsList)
             {
                 ElSys elSysObject = new ElSys(elecSystem);
+                elSysObject.GetSortedElements();
                 if (elSysObject.NetNamesList == null) { continue; }
 
                 /// Create system net by system name

@@ -13,6 +13,7 @@ namespace ChangeSysPath.CalculateAll
         {
             // Get all cable trays and cable fittings
             // Clean necessary parameters
+            SetEmptyNameToNotUsedTrays(trayNetManager);
             // Start creating electrical systems
             // Write system path to separate file
             // Write tray-systems relations to separate file
@@ -24,6 +25,12 @@ namespace ChangeSysPath.CalculateAll
         public static void WriteTrayParamsToFile()
         {
             
+        }
+
+        private static void SetEmptyNameToNotUsedTrays(TrayNetManager trayNetManager)
+        {
+            // first get all trays, that are used in the model
+
         }
     }
 }

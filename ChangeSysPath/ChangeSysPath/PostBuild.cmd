@@ -23,6 +23,8 @@ copy "%ProjectDir%\bin\x64\Debug\net8.0-windows\*.dll" "%DLLFolder%"
 echo Copying "%ProjectWindowDir%\*.dll" to "%AddinFolder%"
 copy "%ProjectWindowDir%\*.dll" "%DLLFolder%"
 
+echo Copying "%ProjectDir%\*.json" to "%AddinFolder%"
+copy "%ProjectDir%\*.json" "%DLLFolder%"
 
 echo Done.
 endlocal
