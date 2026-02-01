@@ -65,10 +65,17 @@ namespace ChangeSysPath.Revit
             // Step 6: Return the filtered list of electrical systems
             return elecSystemsList;
         }
+
         public static FilteredElementCollector GetAllTraysCollector(Document doc)
         {
+            List<ElementId> catIds = new List<ElementId>();
+            ElementId trayCategoryId = ExtendedCollector.GetCategoryByBicName(doc, "OST_CableTray").Id;
+            ElementId fittingCategoryId = ExtendedCollector.GetCategoryByBicName(doc, "OST_CableTrayFitting").Id;
+            catIds.Add(trayCategoryId);
+            catIds.Add(fittingCategoryId);
+            ElementMulticategoryFilter multiCatFilter = new ElementMulticategoryFilter(catIds);
             FilteredElementCollector collector = new FilteredElementCollector(doc)
-                .OfCategory(BuiltInCategory.OST_CableTray)
+                .WherePasses(multiCatFilter)
                 .WhereElementIsNotElementType();
             return collector;
         }

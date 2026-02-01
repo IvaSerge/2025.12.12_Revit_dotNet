@@ -13,7 +13,6 @@ namespace ChangeSysPath.CalculateAll
             List<string> cableNetErrorList = CableTrayNetsChecker(doc, trayNetManager);
             List<string> circuitsErrorList = CircuitsChecker(doc, trayNetManager);
             bool errorsFound = false;
-
             var allErrorList = new List<string>();
             allErrorList.AddRange(cableNetErrorList);
             allErrorList.AddRange(circuitsErrorList);
@@ -30,15 +29,15 @@ namespace ChangeSysPath.CalculateAll
         {
             // List to store error messages
             List<string> netErrorLog = new List<string>();
-
             // Get filteredElementCollector contained trays
             FilteredElementCollector collector = ChangeSysPath.Revit.ElementGetter.GetAllTraysCollector(doc);
 
             // Foreach tray read parameter "Cable Tray ID"
             foreach (Element elem in collector)
             {
-                CableTray cableTray = elem as CableTray;
-                string cableTrayNetString = ElementGetter.Parameters.GetParamVal(cableTray, "Cable Tray ID");
+                string cableTrayNetString = ElementGetter.Parameters.GetParamVal(elem, "Cable Tray ID");
+                TrayRunElement trayElement = new TrayRunElement(elem);
+                trayNetManager.TrayElements.Add(elem.Id.Value, trayElement);
 
                 try
                 {
@@ -51,7 +50,7 @@ namespace ChangeSysPath.CalculateAll
                     // If contains "-" - raise naming error
                     if (cableTrayNetString.Contains("-"))
                     {
-                        string errorMsg = $"Net contains '-' symbol for Cable Tray: {cableTrayNetString}";
+                        string errorMsg = $"Net contains '-' symbol for Cable Tray: {cableTrayNetString}. Element: {elem.Id.ToString()}";
                         netErrorLog.Add(errorMsg);
                         throw new ArgumentException(errorMsg);
                     }
@@ -69,6 +68,7 @@ namespace ChangeSysPath.CalculateAll
                         trayNetManager.TrayNets.Add(cableTrayNetString, newTrayNet);
                     }
                 }
+
                 catch (Exception ex)
                 {
                     TrayNet emptyTrayNet = new TrayNet(cableTrayNetString);

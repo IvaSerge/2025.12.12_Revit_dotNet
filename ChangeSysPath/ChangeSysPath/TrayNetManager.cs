@@ -13,6 +13,7 @@ namespace ChangeSysPath
         // Instance fields for dynamic data
         private Document _doc;
         private Dictionary<string, TrayNet> _trayNets;
+        public Dictionary<long, TrayRunElement> TrayElements = new Dictionary<long, TrayRunElement>();
         public List<ElementId> LinesInModel = new List<ElementId>();
         public List<ElSys> ElectricalSystems = new List<ElSys>();
 

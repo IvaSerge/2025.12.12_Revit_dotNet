@@ -8,6 +8,7 @@ namespace ChangeSysPath.CalculationObjects
     {
         public ElectricalSystem RvtElSys { get; set; }
         public List<FamilyInstance> SortedCiruitElements { get; set; }
+        public HashSet<Element> RunAlongTrays { get; set; }
         public FamilyInstance RvtBoard { get; set; }
         public string[] NetNamesList { get; private set; }
         public XYZ[] Path { get; private set; }
@@ -85,7 +86,7 @@ namespace ChangeSysPath.CalculationObjects
             string[] routNames = this.NetNamesList;
             var trayRun = new List<XYZ[]>();
             var allRuns = new List<List<XYZ[]>>();
-            var testInstancesList = new List<Element>();
+            var trayInstancesList = new List<Element>();
 
 
             /// Find nets by List of names
@@ -121,7 +122,7 @@ namespace ChangeSysPath.CalculationObjects
                 {
                     XYZ[] elemetPoints = TrayNet.GetLocationPoint(startElement);
                     trayRun.Add(elemetPoints);
-                    testInstancesList.Add(startElement);
+                    trayInstancesList.Add(startElement);
                 }
 
                 /// Else - serach path in graph
@@ -134,7 +135,7 @@ namespace ChangeSysPath.CalculationObjects
                         Element trayElement = currentNet.rvtInstances[new ElementId(Int64.Parse(idString))].Item1;
                         XYZ[] elemetPoints = TrayNet.GetLocationPoint(trayElement);
                         trayRun.Add(elemetPoints);
-                        testInstancesList.Add(trayElement);
+                        trayInstancesList.Add(trayElement);
                     }
                 }
 
@@ -143,6 +144,7 @@ namespace ChangeSysPath.CalculationObjects
                 startPoint = endPoint;
             }
 
+            this.RunAlongTrays = new HashSet<Element>(trayInstancesList);
             return allRuns;
         }
 

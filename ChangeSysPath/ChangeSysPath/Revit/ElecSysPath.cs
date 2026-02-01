@@ -47,7 +47,7 @@ namespace ChangeSysPath.Revit
 
                 if (vm.SetTrayParams == "1")
                 {
-                    SetTrayParameters.SetTrayParamsToRevit(doc, trayNetManager);
+                    SetTrayParameters.SetTrayParamsToRevit(trayNetManager);
                 }
 
                 if (vm.SetAllPath == "1")
@@ -74,7 +74,6 @@ namespace ChangeSysPath.Revit
 
             // Be sure that Net is empty even from previous state
             List<ElSys> elSysObjectsList = new List<ElSys>();
-
             Queue<TrayNet> sysTrayNets = new Queue<TrayNet>();
 
             foreach (ElectricalSystem elecSystem in elecSystemsList)
