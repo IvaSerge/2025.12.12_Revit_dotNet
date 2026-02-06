@@ -1,6 +1,9 @@
 ﻿using Autodesk.Revit.DB;
 using ChangeSysPath.CalculationObjects;
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;  // For JsonSerializer (add if targeting old .NET)
 
 namespace ChangeSysPath
 {

@@ -10,13 +10,12 @@ namespace ChangeSysPath.CalculationObjects
         public ElementId TrayId { get; private set; }
         public List<ElectricalSystem> SystemsInTray = new List<ElectricalSystem>();
 
-        public List<string> ParametersToSet { get; set; }
+        public Dictionary<string, ValueTuple<string, string>> ParametersToSet { get; set; }
 
         public TrayRunElement(Element trayElement)
         {
             this.TrayElement = trayElement;
             this.TrayId = TrayElement.Id;
-            // TODO ParametersToSet - create empty parameters for all the instances found
         }
 
         public void GetTrayFill ()
@@ -31,6 +30,10 @@ namespace ChangeSysPath.CalculationObjects
         public void SetTrayParameters()
         {
 
+        }
+
+        private void setEmptyParameterValues()
+        {
         }
     }
 }

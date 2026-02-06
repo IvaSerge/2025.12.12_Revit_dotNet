@@ -38,7 +38,7 @@ namespace ChangeSysPath.Revit
                 }
                 else
                 {
-                    throw new InvalidOperationException($"No main  circuits in panel found. Check object: {elementIdStr}");
+                    throw new InvalidOperationException($"No main circuits in panel found. Check object: {elementIdStr}");
                 }
             }
 
@@ -55,11 +55,18 @@ namespace ChangeSysPath.Revit
                 }
 
                 // Step 5: Filter circuits based on conditions
-                elecSystemsList = circuits.Where(x =>
+                try {
+                    elecSystemsList = circuits.Where(x =>
                     x.BaseEquipment != null &&
                     x.CircuitType == CircuitType.Circuit &&
                     x.LookupParameter("Disable_change_ of_ path").AsInteger() != 1
                 ).ToList();
+                }
+                catch
+                { 
+                    throw new InvalidOperationException($"Parameter \"Disable_change_ of _path\" not found in model.");
+                }
+
             }
 
             // Step 6: Return the filtered list of electrical systems
