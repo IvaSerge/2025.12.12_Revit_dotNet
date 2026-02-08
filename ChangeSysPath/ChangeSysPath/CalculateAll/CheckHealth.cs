@@ -36,7 +36,12 @@ namespace ChangeSysPath.CalculateAll
             foreach (Element elem in collector)
             {
                 string cableTrayNetString = ElementGetter.Parameters.GetParamVal(elem, "Cable Tray ID");
+                bool hasId = long.TryParse(cableTrayNetString, out var elementId);
                 TrayRunElement trayElement = new TrayRunElement(elem);
+                if(trayNetManager.TrayElements.ContainsKey(elem.Id.Value))
+                {
+                    continue;
+                }
                 trayNetManager.TrayElements.Add(elem.Id.Value, trayElement);
 
                 try
@@ -96,8 +101,12 @@ namespace ChangeSysPath.CalculateAll
                 try
                 {
                     newElSys = new ChangeSysPath.CalculationObjects.ElSys(electricalSystem);
+                    if (newElSys.RvtBoard == null ) {continue;}
                 }
                 catch { continue; };
+
+                // Skip electrical circuits, that not connected
+                if (newElSys.RvtBoard == null ) {continue;}
 
                 // checkNetIDs
                 string[] trayIdsBySys = null;

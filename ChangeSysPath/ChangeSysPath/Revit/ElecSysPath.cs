@@ -81,6 +81,7 @@ namespace ChangeSysPath.Revit
                 ElSys elSysObject = new ElSys(elecSystem);
                 elSysObject.GetSortedElements();
                 if (elSysObject.NetNamesList == null) { continue; }
+                if (elSysObject.RvtBoard == null) { continue; }
 
                 /// Create system net by system name
                 foreach (string sysTrayName in elSysObject.NetNamesList)

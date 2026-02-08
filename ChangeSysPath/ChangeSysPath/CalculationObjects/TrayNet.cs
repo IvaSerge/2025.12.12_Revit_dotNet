@@ -54,7 +54,7 @@ namespace ChangeSysPath.CalculationObjects
                 {
 
                     double currentDistance = startPoint.DistanceTo(locationPnt);
-                    if ( currentDistance == 0 )
+                    if (currentDistance == 0)
                     {
                         return nearestElement = tpl.Item1;
                     }
@@ -116,7 +116,7 @@ namespace ChangeSysPath.CalculationObjects
             {
                 // Get location ponts based on connector Origin
                 var trayLocationOrigins = new List<XYZ>();
-                CableTray cabTray = (CableTray) elem;
+                CableTray cabTray = (CableTray)elem;
                 ConnectorSet connectorsTray = cabTray.ConnectorManager.Connectors;
                 //if (connectorsTray.Size > 2)
                 //{
@@ -135,7 +135,7 @@ namespace ChangeSysPath.CalculationObjects
 
             else if (elem.Category.Id == fittingCategory && elem.Location is LocationPoint locPoint)
             {
-                return new XYZ[]{ locPoint.Point };
+                return new XYZ[] { locPoint.Point };
             }
             return null;
         }
@@ -157,19 +157,19 @@ namespace ChangeSysPath.CalculationObjects
             /// Get all elements that contain NetName
             /// Checking if all elements != elements checked
             string netName = this.NetName;
-            List<Tuple<string, string>> netLinks = new List<Tuple<string, string>> ();
+            List<Tuple<string, string>> netLinks = new List<Tuple<string, string>>();
 
             /// Get Revit objects
             List<Element> traysFittingsByName = new List<Element>();
             List<string> categoriesToSearch = new List<string> { "OST_CableTray", "OST_CableTrayFitting" };
             traysFittingsByName = ElementGetter.ExtendedCollector.InstByMulticategoryParamValue(
-                doc, categoriesToSearch, 
+                doc, categoriesToSearch,
                 "Cable Tray ID", netName)
                 .ToList();
 
-            if (traysFittingsByName.Count == 0 )
+            if (traysFittingsByName.Count == 0)
             {
-                
+
                 throw new NullReferenceException($"Net has no instances: {netName}");
             }
 
@@ -178,8 +178,9 @@ namespace ChangeSysPath.CalculationObjects
             {
                 ElementId rvtElementId = rvtElement.Id;
                 XYZ[] rvtElemLocation = GetLocationPoint(rvtElement);
-                this.rvtInstances.Add(rvtElementId, new Tuple<Element, XYZ[]>( rvtElement, rvtElemLocation ));
-            };
+                this.rvtInstances.Add(rvtElementId, new Tuple<Element, XYZ[]>(rvtElement, rvtElemLocation));
+            }
+            ;
 
             List<ElementId> checkedIds = new List<ElementId>();
             Element anyElement = traysFittingsByName.First();
@@ -198,7 +199,7 @@ namespace ChangeSysPath.CalculationObjects
                 }
 
                 checkedIds.Add(checkingId);
-                List<Element>rvtTrayLinkedTo = new List<Element>();
+                List<Element> rvtTrayLinkedTo = new List<Element>();
                 rvtTrayLinkedTo = getTrayLinks(checkingNow);
 
                 /// Check if found elements are not in checkedIds
@@ -208,7 +209,7 @@ namespace ChangeSysPath.CalculationObjects
                     foreach (Element rvtTrayLink in rvtTrayLinkedTo)
                     {
                         /// filter out self references
-                        if ( rvtTrayLink.Id == checkingId ) { continue; }
+                        if (rvtTrayLink.Id == checkingId) { continue; }
 
                         /// Check if rvtTrayLink has correct "Cable ray Id" parameter value
                         string trayNameParam = Parameters.GetParamVal(rvtTrayLink, "Cable Tray ID");
@@ -218,7 +219,7 @@ namespace ChangeSysPath.CalculationObjects
                                 $"Element do not has correct \"Cable Tray ID\". Check: {netName}, ElemetId: {rvtTrayLink.Id.ToString()}");
                         }
 
-                        elementsToCheck.Enqueue ( rvtTrayLink );
+                        elementsToCheck.Enqueue(rvtTrayLink);
                         netLinks.Add(new Tuple<string, string>(checkingId.ToString(), rvtTrayLink.Id.ToString()));
                     }
                 }
@@ -228,7 +229,10 @@ namespace ChangeSysPath.CalculationObjects
             /// Because number of trays and fittings in description parameter not equal to actuall found net.
             if (checkedIds.Count != this.rvtInstances.Count)
             {
-                throw new Exception($"Duplicates of sytem found. Check: {netName}");
+                string idsString = checkedIds.Any()
+                        ? string.Join(",", checkedIds.Select(id => id.Value.ToString()))
+                        : "No IDs";
+                throw new Exception($"Duplicates of sytem found. Check: {netName}, IDs to check: {idsString}");
             }
 
             /// Create Graph based by relations
@@ -260,7 +264,7 @@ namespace ChangeSysPath.CalculationObjects
             {
                 connectorManager = fi.MEPModel.ConnectorManager;
             }
-            else if(rvtElement is Autodesk.Revit.DB.Electrical.CableTray tr)
+            else if (rvtElement is Autodesk.Revit.DB.Electrical.CableTray tr)
             {
                 connectorManager = tr.ConnectorManager;
             }
@@ -269,12 +273,12 @@ namespace ChangeSysPath.CalculationObjects
                 throw new NullReferenceException($"Element is of wrong category. Check: {rvtElement.Id.ToString()}");
             }
 
-            foreach ( Connector con in connectorManager.Connectors)
+            foreach (Connector con in connectorManager.Connectors)
             {
                 ConnectorSet neibhourConnectors = con.AllRefs;
                 if (neibhourConnectors.IsEmpty) { continue; }
 
-                foreach ( Connector neibhourConnector in neibhourConnectors)
+                foreach (Connector neibhourConnector in neibhourConnectors)
                 {
                     allTrayLinks.Add(neibhourConnector.Owner);
                 }

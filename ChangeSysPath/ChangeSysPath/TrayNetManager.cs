@@ -12,11 +12,11 @@ namespace ChangeSysPath
         // Static constants for immutable data
         private readonly ElementId TraysCategory = new ElementId(BuiltInCategory.OST_CableTray);
         private readonly ElementId FittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
+        private Document _doc;
 
         // Instance fields for dynamic data
-        private Document _doc;
+        public Dictionary<long, TrayRunElement> TrayElements { get; private set; }
         private Dictionary<string, TrayNet> _trayNets;
-        public Dictionary<long, TrayRunElement> TrayElements = new Dictionary<long, TrayRunElement>();
         public List<ElementId> LinesInModel = new List<ElementId>();
         public List<ElSys> ElectricalSystems = new List<ElSys>();
 
@@ -26,6 +26,7 @@ namespace ChangeSysPath
             // Initialize instance fields
             _trayNets = new Dictionary<string, TrayNet>();
             _doc = null; // Will be set when needed
+            this.TrayElements = new Dictionary<long, TrayRunElement>();
         }
 
         // Public properties to access dynamic data

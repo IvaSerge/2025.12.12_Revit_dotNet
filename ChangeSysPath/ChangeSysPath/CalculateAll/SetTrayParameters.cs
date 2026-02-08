@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Text.Json;
 using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Electrical;
 using ChangeSysPath.CalculationObjects;
 using ElementGetter;
 
@@ -14,23 +15,25 @@ namespace ChangeSysPath.CalculateAll
         {
             GetTrayCircuitRelations(trayNetManager);
             GetTrayParameters(trayNetManager);
+            GetMultyTags(trayNetManager);
             SetTrayParametersInRevit(trayNetManager);
         }
 
         // GetTrayCircuitRelations
         private static void GetTrayCircuitRelations(TrayNetManager trayNetManager)
         {
-            Dictionary<long, TrayRunElement> allTraysInModel = trayNetManager.TrayElements;
             List<ElSys> allSystemsInModel = trayNetManager.ElectricalSystems;
             foreach (ElSys elSysObject in allSystemsInModel)
             {
+                long elSysId = elSysObject.RvtElSys.Id.Value;
                 elSysObject.GetSortedElements();
                 elSysObject.GetPathPoints(trayNetManager);
                 foreach (Element trayElementFound in elSysObject.RunAlongTrays)
                 {
                     long trayElementId = trayElementFound.Id.Value;
-                    allTraysInModel.TryGetValue(trayElementId, out TrayRunElement outObject);
-                    outObject.SystemsInTray.Add(elSysObject.RvtElSys);
+                    TrayRunElement trayRun = trayNetManager.TrayElements[trayElementId];
+                    trayRun.SystemsInTray.Add(elSysObject.RvtElSys);
+                    trayNetManager.TrayElements[trayElementId] = trayRun;
                 }
             }
         }
@@ -65,40 +68,93 @@ namespace ChangeSysPath.CalculateAll
                 throw new IOException(errorString);
             }
 
-            // Step 3. Create dictionary with empty values
-            Dictionary<string, (string, string)> revitParameters = new Dictionary<string, (string, string)>();
+            // Step 4. Set empty parameters
             string paramNeeded;
             string revitName;
             try
             {
-                // Fill
-                paramNeeded = "cable tray fill";
-                revitName = jsonParams[paramNeeded];
-                revitParameters.Add(paramNeeded, (revitName, ""));
-                // Weight
-                paramNeeded = "cable tray weight";
-                revitName = jsonParams[paramNeeded];
-                revitParameters.Add(paramNeeded, (revitName, ""));
-                // Wire size
-                paramNeeded = "wire size";
-                revitName = jsonParams[paramNeeded];
-                revitParameters.Add(paramNeeded, (revitName, ""));
-                // Wire info
-                paramNeeded = "wire info";
-                revitName = jsonParams[paramNeeded];
-                revitParameters.Add(paramNeeded, (revitName, ""));
+                foreach (long keyTrayRun in trayNetManager.TrayElements.Keys)
+                {
+                    // Fill
+                    paramNeeded = "cable tray fill";
+                    if (trayNetManager.TrayElements[keyTrayRun].ParametersToSet.ContainsKey(paramNeeded)) { continue; }
+                    revitName = jsonParams[paramNeeded];
+                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
+                    // Weight
+                    paramNeeded = "cable tray weight";
+                    revitName = jsonParams[paramNeeded];
+                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
+                    // Wire size
+                    paramNeeded = "wire size";
+                    revitName = jsonParams[paramNeeded];
+                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
+                    // Wire info
+                    paramNeeded = "wire info";
+                    revitName = jsonParams[paramNeeded];
+                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
+                }
             }
             catch (Exception ex)
             {
-                throw new IOException($"ParateteresToSet.josn is of wrong format: {ex.Message}", ex);
+                throw new IOException($"ParameteresToSet.josn is of wrong format: {ex.Message}", ex);
             }
+        }
 
-            // Step 4. Set empty parameters
-            foreach (KeyValuePair<long, TrayRunElement> kvp in trayNetManager.TrayElements)
+        public static void GetMultyTags(TrayNetManager trayNetManager)
+        {
+            foreach (long keyId in trayNetManager.TrayElements.Keys)
             {
-                TrayRunElement trayRunElement = kvp.Value;
-                trayRunElement.ParametersToSet = revitParameters;
+                long trayRunElementID = keyId;
+                TrayRunElement trayRunElement = trayNetManager.TrayElements[keyId];
+                Element rvtElement = trayRunElement.TrayElement;
+                List<(string, string)> multyParametersList = new List<(string, string)>();
+                foreach (ElectricalSystem electricalSystem in trayRunElement.SystemsInTray)
+                {
+                    (string, string) multyTagValues = GetWireTypeBySystem(electricalSystem);
+                    multyParametersList.Add(multyTagValues);
+                }
+
+                if (multyParametersList.Count > 0)
+                {
+                    // Using LINQ to sort multyParametersList by (string, string).Item1
+                    var sortedMultyParametersList = multyParametersList.OrderBy(x => x.Item1).ThenBy(x => x.Item2).ToList();
+                    // Using LINQ to get wireSizeMultyString as sum of strings Item1 with break of line \n
+                    string wireSizeMultyString = string.Join("\r\n", sortedMultyParametersList.Select(x => x.Item1));
+                    // Using LINQ to get wireInfoMultyString as sum of strings Item2 with break of line \n
+                    string wireInfoMultyString = string.Join("\r\n", sortedMultyParametersList.Select(x => x.Item2));
+                    // WireSize
+                    trayRunElement.ParametersToSet.TryGetValue("wire size", out (string, string) wireSize);
+                    trayNetManager.TrayElements[keyId].ParametersToSet["wire size"] = (wireSize.Item1, wireSizeMultyString);
+                    // WireInfo
+                    trayRunElement.ParametersToSet.TryGetValue("wire info", out (string, string) wireInfo);
+                    trayNetManager.TrayElements[keyId].ParametersToSet["wire info"] = (wireInfo.Item1, wireInfoMultyString);
+                    //trayNetManager.TrayElements[keyId] = trayRunElement;
+                }
             }
+        }
+
+        private static (string, string) GetWireTypeBySystem(ElectricalSystem electricalSystem)
+        {
+            // Step 1 - get Wire Size string
+            // First try to get Cable Description.
+            // If Cable Description is empty, take WireSizeString
+            string wireSizeValue = "";
+            string wireSize = ElementGetter.Parameters.GetParamVal(electricalSystem, "Cable Description");
+            if (string.IsNullOrEmpty(wireSize) && electricalSystem.SystemType == ElectricalSystemType.PowerCircuit)
+            {
+                wireSize = electricalSystem.WireSizeString;
+                if (!string.IsNullOrEmpty(wireSize))
+                {
+                    wireSizeValue = wireSize;
+                }
+            }
+            else { wireSizeValue = wireSize; }
+                // Step 2 - get Wire Info
+                string panelName = electricalSystem.PanelName;
+            string circuitNumber = electricalSystem.CircuitNumber;
+            // Combine in one sgting
+            string circuitFullInfo = $"{panelName}: {circuitNumber}";
+            return (wireSizeValue, circuitFullInfo);
         }
 
         public static void SetTrayParametersInRevit(TrayNetManager trayNetManager)

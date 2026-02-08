@@ -217,7 +217,7 @@ namespace ChangeSysPath.CalculationObjects
         /// <returns>Array of valid lines created from the element, or empty array if none.</returns>
         private XYZ[][] ProcessElementInsideSystem(XYZ checkPoint, XYZ[] element)
         {
-            if (element == null || element.Length < 1)
+            if (element == null || element.Length < 1 || checkPoint == null)
             {
                 return new XYZ[0][];
             }
