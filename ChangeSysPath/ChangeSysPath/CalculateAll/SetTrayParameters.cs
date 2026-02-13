@@ -149,8 +149,8 @@ namespace ChangeSysPath.CalculateAll
                 }
             }
             else { wireSizeValue = wireSize; }
-                // Step 2 - get Wire Info
-                string panelName = electricalSystem.PanelName;
+            // Step 2 - get Wire Info
+            string panelName = electricalSystem.PanelName;
             string circuitNumber = electricalSystem.CircuitNumber;
             // Combine in one sgting
             string circuitFullInfo = $"{panelName}: {circuitNumber}";

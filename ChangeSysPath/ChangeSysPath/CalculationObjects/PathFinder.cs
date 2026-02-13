@@ -52,8 +52,8 @@ namespace ChangeSysPath.CalculationObjects
                     {
                         globalLinesList.Add(line);
                     }
+                    checkPoint = GetLastPointFromLines(globalLinesList);
                 }
-                checkPoint = GetLastPointFromLines(globalLinesList);
 
                 // Add the remaining elements of the current system (starting from index 1, since index 0 may have been adjusted in connection)
                 for (int j = 1; j < currentSystem.Count; j++)
@@ -75,7 +75,7 @@ namespace ChangeSysPath.CalculationObjects
                 }
 
                 // Adjust last line of the system to be perpendicular to next element
-                if (nextSystem != null)
+                if (nextSystem != null && globalLinesList.Count > 0)
                 {
                     XYZ[] lastLine = globalLinesList.Last();
                     XYZ[] adjustedLine = CheckSystemEndPoint(lastLine, nextSystem);
