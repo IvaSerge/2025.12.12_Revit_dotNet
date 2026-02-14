@@ -16,6 +16,7 @@ namespace ChangeSysPath.CalculateAll
             GetTrayCircuitRelations(trayNetManager);
             GetTrayParameters(trayNetManager);
             GetMultyTags(trayNetManager);
+            GetTrayWeightAndFill(trayNetManager);
             SetTrayParametersInRevit(trayNetManager);
         }
 
@@ -131,6 +132,72 @@ namespace ChangeSysPath.CalculateAll
                     //trayNetManager.TrayElements[keyId] = trayRunElement;
                 }
             }
+        }
+
+        public static void GetTrayWeightAndFill(TrayNetManager trayNetManager)
+        {
+            // Read JSON
+            // From JSON create cable catalogue
+            // Define the settings file path based on the executing assembly's location
+            string cableJsonFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            string cableJsomFilePath = Path.Combine(cableJsonFolder, "CableCatalogue.json");
+            Dictionary<string, CableInfo> CableCatalogue = CableInfo.GetCableCatalogue(cableJsomFilePath);
+
+            foreach (long keyId in trayNetManager.TrayElements.Keys)
+            {
+                long trayRunElementID = keyId;
+                TrayRunElement trayRunElement = trayNetManager.TrayElements[keyId];
+                Element rvtElement = trayRunElement.TrayElement;
+                // Check if it is Tray category. Skip fittings.
+                if (rvtElement.Category.Id != trayNetManager.TraysCategoryId) { continue; }
+                CableTray cableTray = rvtElement as CableTray;
+                double trayHeight = ElementGetter.Parameters.GetMmByFt(cableTray.Height);
+                double trayWidth = ElementGetter.Parameters.GetMmByFt(cableTray.Width);
+                double areaTray = trayHeight * trayWidth;
+
+                // Check if tray element has WireInfo. Skip if it is empty
+                trayRunElement.ParametersToSet.TryGetValue("wire size", out (string, string) wireInfo);
+                string wireInfoString = wireInfo.Item2;
+                if (string.IsNullOrEmpty(wireInfoString)) { continue; }
+
+                // Split the string by \r\n and trim each line (removes leading/trailing whitespace)
+                 List<string> cableLines = wireInfoString
+                    .Split(new[] { "\r\n" }, StringSplitOptions.None)
+                    .Select(line => line.Trim())  // Trim each line to remove spaces before and after
+                    .ToList();
+
+                // For every cableString in Multistring list check if this string in CableCatalogue
+                // Get weight from size from Catalogue
+                double areaOccupied = 0;
+                foreach (string cableLine in cableLines)
+                {
+                    if(CableCatalogue.TryGetValue(cableLine, out CableInfo cableInfo))
+                    {
+                        // Calculate cable tray fill
+                        double cableDiameter = cableInfo.Diameter_mm;
+                        double cableWidth = cableInfo.Width_mm;
+                        double occupiedByCable = cableDiameter * cableWidth;
+                        areaOccupied += occupiedByCable;
+                    }
+
+                    // TODO: If cable not in Catalogue - write it to errorList and save to report file
+                    else { continue; }
+                }
+                
+                // Cable tray Fill
+                if (areaOccupied > 0)
+                {
+                    int totalFill = (int)Math.Ceiling(areaOccupied * 100 / areaTray);
+                    trayRunElement.ParametersToSet.TryGetValue("cable tray fill", out (string, string) trayFill);
+                    trayNetManager.TrayElements[keyId].ParametersToSet["cable tray fill"] = (trayFill.Item1, totalFill.ToString());
+                }
+
+                // For each rvtElement get Heigt and Width
+                // Calculate crosssections and get crosssection %
+                // Write parameter to TrayElements.ParametersToSet[]
+
+            }
+            
         }
 
         private static (string, string) GetWireTypeBySystem(ElectricalSystem electricalSystem)

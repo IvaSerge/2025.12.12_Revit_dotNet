@@ -289,10 +289,12 @@
 
     "LAN 250 (S/FTP)": {
         "Diameter_mm": 6.8,
+        "Width_mm": 6.8,
         "Weight_kg_m": 0.055
     },
     "LAN 250 (U/UTP)": {
         "Diameter_mm": 6.8,
+        "Width_mm": 6.8,
         "Weight_kg_m": 0.095
     }
 }
