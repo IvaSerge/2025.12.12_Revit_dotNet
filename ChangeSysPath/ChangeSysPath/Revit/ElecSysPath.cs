@@ -5,6 +5,7 @@ using ChangeSysPath.ViewModel;
 using ChangeSysPathWindow;
 using ChangeSysPath.CalculationObjects;
 using ChangeSysPath.CalculateAll;
+using ImportedElementGetter = ElementGetter;
 
 namespace ChangeSysPath.Revit
 {
@@ -47,7 +48,12 @@ namespace ChangeSysPath.Revit
 
                 if (vm.SetTrayParams == "1")
                 {
-                    SetTrayParameters.SetTrayParamsToRevit(trayNetManager);
+                    bool errorsFound = false;
+                    errorsFound = SetTrayParameters.SetTrayParamsToRevit(trayNetManager);
+                    if (errorsFound)
+                    {
+                        throw new InvalidOperationException($"Not critical errors found. See log file");
+                    }
                 }
 
                 if (vm.SetAllPath == "1")
@@ -72,12 +78,14 @@ namespace ChangeSysPath.Revit
             var elecSystemsList = new List<ElectricalSystem>();
             elecSystemsList = ElementGetter.GetElSysByElemIdStr(elementIdStr, doc);
 
+
             // Be sure that Net is empty even from previous state
             List<ElSys> elSysObjectsList = new List<ElSys>();
             Queue<TrayNet> sysTrayNets = new Queue<TrayNet>();
 
             foreach (ElectricalSystem elecSystem in elecSystemsList)
             {
+                string wireSize = ImportedElementGetter.Parameters.GetParamVal(elecSystem, "Cable Description");
                 ElSys elSysObject = new ElSys(elecSystem);
                 elSysObject.GetSortedElements();
                 if (elSysObject.NetNamesList == null) { continue; }

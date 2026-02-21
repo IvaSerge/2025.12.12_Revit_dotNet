@@ -18,7 +18,7 @@ namespace ChangeSysPath.CalculateAll
             allErrorList.AddRange(circuitsErrorList);
             if (allErrorList.Count > 0)
             {
-                ErrorLogWiter(allErrorList);
+                ErrorLogWriter(allErrorList);
                 errorsFound = true;
             }
 
@@ -164,7 +164,7 @@ namespace ChangeSysPath.CalculateAll
             return circuitErrorLog;
         }
 
-        private static void ErrorLogWiter(List<string> totalErrorLog)
+        public static void ErrorLogWriter(List<string> totalErrorLog)
         {
             // Save errors to log file in the current DLL execution directory
             try

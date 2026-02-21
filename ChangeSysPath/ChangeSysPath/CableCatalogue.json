@@ -148,21 +148,6 @@
         "Weight_kg_m": 5.01
     },
 
-    "3x(1x150)": {
-        "Diameter_mm": 22.5,
-        "Width_mm": 67.5,
-        "Weight_kg_m": 3.396
-    },
-    "3x(1x240)": {
-        "Diameter_mm": 27.6,
-        "Width_mm": 82.8,
-        "Weight_kg_m": 4.434
-    },
-    "2x3(1x150)": {
-        "Diameter_mm": 22.5,
-        "Width_mm": 135,
-        "Weight_kg_m": 6.792
-    },
     "3-#120, 1-#70": {
         "Diameter_mm": 40.8,
         "Width_mm": 40.8,
@@ -285,6 +270,33 @@
         "Diameter_mm": 51,
         "Width_mm": 408,
         "Weight_kg_m": 63.92
+    },
+
+    "3x(1x150)": {
+        "Diameter_mm": 22.5,
+        "Width_mm": 67.5,
+        "Weight_kg_m": 3.396
+    },
+    "3x(1x240)": {
+        "Diameter_mm": 27.6,
+        "Width_mm": 82.8,
+        "Weight_kg_m": 4.434
+    },
+    "2x3(1x150)": {
+        "Diameter_mm": 22.5,
+        "Width_mm": 135,
+        "Weight_kg_m": 6.792
+    },
+
+    "NYM-J 3-#2.5, 1-#2.5 mm, 1-#2.5": {
+        "Diameter_mm": 11.1,
+        "Width_mm":  11.1,
+        "Weight_kg_m": 0.244
+    },
+    "NYM-J 5-#2.5, 1-#2.5 mm, 1-#2.5": {
+        "Diameter_mm": 12.85,
+        "Width_mm":  12.8,
+        "Weight_kg_m": 0.302
     },
 
     "LAN 250 (S/FTP)": {

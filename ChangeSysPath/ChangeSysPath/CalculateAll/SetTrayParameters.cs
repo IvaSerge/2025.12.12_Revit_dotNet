@@ -11,13 +11,25 @@ namespace ChangeSysPath.CalculateAll
 {
     internal class SetTrayParameters
     {
-        public static void SetTrayParamsToRevit(TrayNetManager trayNetManager)
+        public static bool SetTrayParamsToRevit(TrayNetManager trayNetManager)
         {
+            bool errorsFound = false;
+            var allErrorList = new List<string>();
             GetTrayCircuitRelations(trayNetManager);
             GetTrayParameters(trayNetManager);
             GetMultyTags(trayNetManager);
-            GetTrayWeightAndFill(trayNetManager);
+            List<string>cableErrors = GetTrayWeightAndFill(trayNetManager);
             SetTrayParametersInRevit(trayNetManager);
+
+            // Save errors after execution to ErrorLog
+            allErrorList.AddRange(cableErrors);
+            if (allErrorList.Count > 0)
+            {
+                CheckHealth.ErrorLogWriter(allErrorList);
+                errorsFound = true;
+            }
+
+            return errorsFound;
         }
 
         // GetTrayCircuitRelations
@@ -134,10 +146,11 @@ namespace ChangeSysPath.CalculateAll
             }
         }
 
-        public static void GetTrayWeightAndFill(TrayNetManager trayNetManager)
+        public static List<string> GetTrayWeightAndFill(TrayNetManager trayNetManager)
         {
-            // Read JSON
-            // From JSON create cable catalogue
+            // List to store error messages
+            List<string> errorLog = new List<string>();
+
             // Define the settings file path based on the executing assembly's location
             string cableJsonFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             string cableJsomFilePath = Path.Combine(cableJsonFolder, "CableCatalogue.json");
@@ -181,7 +194,12 @@ namespace ChangeSysPath.CalculateAll
                     }
 
                     // TODO: If cable not in Catalogue - write it to errorList and save to report file
-                    else { continue; }
+                    else
+                    {
+                        string errorCableString = $"Cable is not in Cataluge: {cableLine}";
+                        errorLog.Add(errorCableString);
+                        continue;
+                    }
                 }
                 
                 // Cable tray Fill
@@ -197,7 +215,8 @@ namespace ChangeSysPath.CalculateAll
                 // Write parameter to TrayElements.ParametersToSet[]
 
             }
-            
+
+            return errorLog;
         }
 
         private static (string, string) GetWireTypeBySystem(ElectricalSystem electricalSystem)

@@ -28,9 +28,7 @@ namespace BoqExport
             // Get BOQ
             List<List<string>> outlist = this.NotSortedParams?.ToList() ?? null;
             if (outlist == null || outlist.Count == 0) return null;
-
             outlist = _GetGroupedList(outlist);
-
             return outlist;
         }
 
@@ -39,9 +37,7 @@ namespace BoqExport
             var outlist = new List<List<string>>();
             Element[] RevitElements = this._GetRevObjects();
             if (RevitElements == null) return null;
-
             List<List<string>> RvtParameterValues = this._GetObjectsParameters(RevitElements);
-
             return RvtParameterValues;
         }
 
@@ -65,12 +61,17 @@ namespace BoqExport
                 string wireType = _getWireType(elSys);
                 string sysWireType = string.IsNullOrEmpty(wireType) ? "Wire type not found" : wireType;
                 string sysLength = _getWireLength(elSys);
-                double sysLengthSpareDouble = Math.Ceiling(double.Parse(sysLength) * 1.2);
+                double sysLengthSpareDouble = Math.Ceiling(double.Parse(sysLength) * 1.1);
                 string sysLengthSpare = sysLengthSpareDouble.ToString();
 
                 // XLSX info
                 string boqNum = RvtObjGroup.BoqPhase;
                 string commentXls = "";
+                // add comment for cable with wire type like "5 runs of 3#150..."
+                if (sysWireType.Contains("run"))
+                {
+                    commentXls = "* See comments";
+                }
 
                 ParametersRow.Add(sysType);         // 0
                 ParametersRow.Add(sysPanel);        // 1
@@ -94,7 +95,7 @@ namespace BoqExport
         protected override List<List<string>> _GetGroupedList(List<List<string>> notSortedList)
         {
             var headerCat = new List<string> { "Cable", "", "", "", "" };
-            var headerList = new List<string> { "Description", "Length", "Length +20% spare, m", "Change number", "Comments" };
+            var headerList = new List<string> { "Description", "Length", "Length +10% spare, m", "Change number", "Comments" };
             var footer = new List<string> { "", "", "", "", "" };
             var uniqueGroups = notSortedList
                 .OrderBy(row => row[5])  // wire Type
@@ -115,6 +116,8 @@ namespace BoqExport
                 headerList
             };
             outlist.AddRange(uniqueGroups);
+            List<List<string>> commentsList = _AddComment(uniqueGroups, 4);
+            outlist.AddRange(commentsList);
             outlist.Add(footer);
 
             return outlist;
@@ -192,6 +195,46 @@ namespace BoqExport
             return cableLengthString;
         }
 
+        private List<List<string>> _AddComment(List<List<string>> sortedList, int commentsIndex)
+        {
+            List<List<string>> commentsList = new List<List<string>>();
+
+            // Use LINQ to check if ANY row's element at commentsIndex contains "* See comments"
+            // (Safely handles rows with fewer elements using ElementAtOrDefault)
+            bool hasSeeComments = sortedList.Any(row =>
+                row.ElementAtOrDefault(commentsIndex) != null &&
+                row[commentsIndex].Contains("* See comments", StringComparison.OrdinalIgnoreCase) // Case-insensitive for robustness
+            );
+
+            // Define the dynamic row length (commentsIndex + 1 for 0-based indexing)
+            int rowLength = commentsIndex + 1;
+
+            if (hasSeeComments)
+            {
+                // Create a flexible empty row with exactly 'rowLength' empty strings using LINQ (more efficient than a loop)
+                var commentsRow = Enumerable.Repeat("", rowLength).ToList();
+                commentsRow[0] = "* To get the full length, multiply by the number of runs.";
+                commentsList.Add(commentsRow);
+            }
+
+            List<List<string>> outlist = new List<List<string>>();
+            if (commentsList.Count > 0)
+            {
+                // Create dynamic header rows with the same 'rowLength' (pad with empty strings)
+                var separatorRow = new List<string> { "|===============|" };
+                separatorRow.AddRange(Enumerable.Repeat("", rowLength - 1)); // Add empties for remaining columns
+                outlist.Add(separatorRow);
+
+                var commentsHeaderRow = new List<string> { "Comments:" };
+                commentsHeaderRow.AddRange(Enumerable.Repeat("", rowLength - 1)); // Add empties for remaining columns
+                outlist.Add(commentsHeaderRow);
+
+                outlist.AddRange(commentsList);
+            }
+
+            return outlist;
+        }
+
         /// <summary>
         /// Groups a list of parameter values and calculates counts based on Panel and Circuit.
         /// </summary>
@@ -224,10 +267,15 @@ namespace BoqExport
                             row[9]     // Comment (6)
                         })
                     )
-                    .Concat(new List<List<string>> { new List<string> { "", "", "", "", "", "", "" } }) // Footer
                 )
                 .ToList();
 
+            List<List<string>> commentsList = _AddComment(sortedList, 6);
+            if (commentsList.Count > 0)
+            {
+                sortedList.AddRange(commentsList);
+            }
+            sortedList.Add(new List<string>{ "", "", "", "", "", "", "" });
             return sortedList;
         }
     }
