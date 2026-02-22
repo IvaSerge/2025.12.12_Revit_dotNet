@@ -7,6 +7,7 @@ using ChangeSysPath.TestLines;
 using ChangeSysPath.ViewModel;
 using ChangeSysPathWindow;
 using System.Windows;
+using System.Diagnostics;
 #endregion
 
 namespace ChangeSysPath
@@ -123,8 +124,12 @@ namespace ChangeSysPath
                         shouldReopen = true; // continue with next object, if needed.
 
                         // Main logic
+                        Stopwatch sw = Stopwatch.StartNew();
                         ElecSysPath.ExecuteLogic(vm, doc, netManagerSingletone);
-                        //TaskDialog.Show("Main Logic", "DONE. The script executed without errors");
+                        sw.Stop();
+                        TimeSpan ts = sw.Elapsed;
+                        string timeFormatted = FormatExecutionTime(ts);
+                        TaskDialog.Show("Execution time", $"Script executed in {timeFormatted}");
                     }
                     else if (vm.SelectWasPressed)
                     {
@@ -168,6 +173,23 @@ namespace ChangeSysPath
             {
                 // Cleanup: Reset the Singleton state at the end of script execution
             }
+        }
+
+        private static string FormatExecutionTime(TimeSpan ts)
+        {
+            var parts = new List<string>();
+            if (ts.Hours > 0)
+            {
+                parts.Add($"{ts.Hours}h");
+            }
+            if (ts.Minutes > 0)
+            {
+                parts.Add($"{ts.Minutes}m");
+            }
+            // Always include seconds, even if 0
+            parts.Add($"{ts.Seconds}s");
+            // Join with ':' only the non-zero parts for h and m, but ensure seconds are always there
+            return string.Join(":", parts.Where(p => p != "0m" && p != "0h")); // Filter out zero h/m, but keep 0s
         }
     }
 }

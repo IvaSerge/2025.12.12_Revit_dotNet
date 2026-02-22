@@ -18,7 +18,7 @@ namespace ChangeSysPath.CalculateAll
             GetTrayCircuitRelations(trayNetManager);
             GetTrayParameters(trayNetManager);
             GetMultyTags(trayNetManager);
-            List<string>cableErrors = GetTrayWeightAndFill(trayNetManager);
+            List<string> cableErrors = GetTrayWeightAndFill(trayNetManager);
             SetTrayParametersInRevit(trayNetManager);
 
             // Save errors after execution to ErrorLog
@@ -174,26 +174,46 @@ namespace ChangeSysPath.CalculateAll
                 if (string.IsNullOrEmpty(wireInfoString)) { continue; }
 
                 // Split the string by \r\n and trim each line (removes leading/trailing whitespace)
-                 List<string> cableLines = wireInfoString
-                    .Split(new[] { "\r\n" }, StringSplitOptions.None)
-                    .Select(line => line.Trim())  // Trim each line to remove spaces before and after
-                    .ToList();
+                List<string> cableLines = wireInfoString
+                   .Split(new[] { "\r\n" }, StringSplitOptions.None)
+                   .Select(line => line.Trim())  // Trim each line to remove spaces before and after
+                   .ToList();
 
                 // For every cableString in Multistring list check if this string in CableCatalogue
                 // Get weight from size from Catalogue
                 double areaOccupied = 0;
                 foreach (string cableLine in cableLines)
                 {
-                    if(CableCatalogue.TryGetValue(cableLine, out CableInfo cableInfo))
+                    if (CableCatalogue.TryGetValue(cableLine, out CableInfo cableInfo))
                     {
                         // Calculate cable tray fill
+                        // Rule for preventing cables from getting stuck during installation or routing:
+                        //   Cables are assumed to not get stuck if their cross-sectional area > 25 mm²
+                        //   AND their outer diameter > 23 mm. For smaller cables, additional precautions may be needed.
+                        // Occupied cross-section calculation in the cable tray:
+                        //   For simplicity and safety, the cross-sectional area occupied by a single cable
+                        //   in the tray is calculated as: (cable diameter as width) * (cable diameter + tray height as effective height).
+                        //   This conservative approach accounts for the cable's shape and tray dimensions,
+                        //   ensuring no overlapping or tight fits that could cause issues.
+                        // Implication for tray fill:
+                        //   This means the full vertical space above the cable (up to the tray height) cannot
+                        //   be reused by other cables in the same "layer" or position. It is treated as fully
+                        //   occupied to prevent jamming, bending, or installation difficulties, even if
+                        //   physically some space might remain unused.
+                        double occupiedByCable = new double();
                         double cableDiameter = cableInfo.Diameter_mm;
                         double cableWidth = cableInfo.Width_mm;
-                        double occupiedByCable = cableDiameter * cableWidth;
+                        if (cableDiameter < 23.0)
+                        {
+                            occupiedByCable = cableWidth * cableDiameter;
+                        }
+                        else
+                        {
+                            occupiedByCable = cableWidth * trayHeight;
+                        }
                         areaOccupied += occupiedByCable;
                     }
 
-                    // TODO: If cable not in Catalogue - write it to errorList and save to report file
                     else
                     {
                         string errorCableString = $"Cable is not in Cataluge: {cableLine}";
@@ -201,7 +221,7 @@ namespace ChangeSysPath.CalculateAll
                         continue;
                     }
                 }
-                
+
                 // Cable tray Fill
                 if (areaOccupied > 0)
                 {

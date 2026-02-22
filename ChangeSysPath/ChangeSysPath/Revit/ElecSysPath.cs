@@ -52,7 +52,7 @@ namespace ChangeSysPath.Revit
                     errorsFound = SetTrayParameters.SetTrayParamsToRevit(trayNetManager);
                     if (errorsFound)
                     {
-                        throw new InvalidOperationException($"Not critical errors found. See log file");
+                        TaskDialog.Show("Calculate All", $"Not critical errors found. See log file");
                     }
                 }
 
