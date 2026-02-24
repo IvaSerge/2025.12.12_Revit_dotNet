@@ -216,6 +216,11 @@ namespace ChangeSysPath.CalculateAll
 
                     else
                     {
+                        // skip empty cable size
+                        if (string.IsNullOrEmpty(cableLine))
+                        {
+                            continue;
+                        }
                         string errorCableString = $"Cable is not in Cataluge: {cableLine}";
                         errorLog.Add(errorCableString);
                         continue;
