@@ -244,6 +244,7 @@ namespace BoqExport
             if (notSortedList == null) return null;
 
             var headerList = new List<string> { "Panel", "Circuit", "Load name", "Wire", "L,m", "DCN", "Comments" };
+            var footerList = new List<string> { "", "", "", "", "", "", "" };
             List<List<string>> sortedList = notSortedList
                 .OrderBy(row => row[0]) // By circuit type
                 .ThenBy(row => row[1])  // By panel
@@ -266,16 +267,22 @@ namespace BoqExport
                             row[8],    // DCN (5)
                             row[9]     // Comment (6)
                         })
+                    .Concat(new[] { footerList})
                     )
                 )
                 .ToList();
+
+            // Remove the very last footer (trailing empty row from final group)
+            if (sortedList.Count > 0)
+            {
+                sortedList.RemoveAt(sortedList.Count - 1);
+            }
 
             List<List<string>> commentsList = _AddComment(sortedList, 6);
             if (commentsList.Count > 0)
             {
                 sortedList.AddRange(commentsList);
             }
-            sortedList.Add(new List<string>{ "", "", "", "", "", "", "" });
             return sortedList;
         }
     }
