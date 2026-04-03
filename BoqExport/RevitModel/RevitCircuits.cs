@@ -243,9 +243,21 @@ namespace BoqExport
             var notSortedList = this.NotSortedParams;
             if (notSortedList == null) return null;
 
+            var renamedNotSortedList = notSortedList
+                   .Select(row =>
+                   {
+                       var newRow = new List<string>(row);
+                       if (newRow[1].Contains(":"))
+                       {
+                           newRow[1] += " (junction box)";
+                       }
+                       return newRow;
+                   })
+                   .ToList();
+
             var headerList = new List<string> { "Panel", "Circuit", "Load name", "Wire", "L,m", "DCN", "Comments" };
             var footerList = new List<string> { "", "", "", "", "", "", "" };
-            List<List<string>> sortedList = notSortedList
+            List<List<string>> sortedList = renamedNotSortedList
                 .OrderBy(row => row[0]) // By circuit type
                 .ThenBy(row => row[1])  // By panel
                 .ThenBy(row => int.Parse(row[3])) // By circuit slot
@@ -267,7 +279,7 @@ namespace BoqExport
                             row[8],    // DCN (5)
                             row[9]     // Comment (6)
                         })
-                    .Concat(new[] { footerList})
+                    .Concat(new[] { footerList })
                     )
                 )
                 .ToList();

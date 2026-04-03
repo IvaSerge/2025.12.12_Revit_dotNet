@@ -100,7 +100,7 @@ namespace ChangeSysPath.CalculationObjects
                 }
             }
 
-            // Optimize the points list to remove[punctuation, ] remove collinear points
+            // Optimize the points list to remove collinear points
             List<XYZ> pointListSimplified = OptimizePoints(orderedPointsList);
             //List<XYZ> pointListSimplified = orderedPointsList;
 
@@ -418,8 +418,8 @@ namespace ChangeSysPath.CalculationObjects
             // Parameters to check (from test_points)
             bool distanceIsOk = distance > 0.01;
             bool levelIsChanged = startPoint.Z != endPoint.Z;
-            bool isAbove = Math.Abs(startPoint.X - endPoint.X) < PointEqualityThreshold &&
-                           Math.Abs(startPoint.Y - endPoint.Y) < PointEqualityThreshold;
+            bool isAbove = Math.Abs(startPoint.X - endPoint.X) == 0 &&
+                           Math.Abs(startPoint.Y - endPoint.Y) == 0;
 
             // Situation 1: On the same level, distance OK
             if (distanceIsOk && !levelIsChanged)

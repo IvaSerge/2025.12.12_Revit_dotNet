@@ -120,8 +120,9 @@ namespace BoqExport
                         string elemTypeName = GetParamVal(fi.Symbol, "ALL_MODEL_DESCRIPTION")?.ToString() ?? "";
                         if (string.IsNullOrEmpty(elemTypeName))
                         {
-                            string typeId = fi.Symbol.Id.ToString();
-                            throw new ArgumentException($"Type ID: \"{typeId}\" description is emty");
+                            string typeName = fi.Symbol.Name;
+                            string elemInstanceId = fi.Id.ToString();
+                            throw new ArgumentException($"Description for family type \"{typeName}\" is emty. Check instance: \"{elemInstanceId}\"");
                         }
                         if (elemTypeName.ToLower().Contains("hard wired connection"))
                         {
