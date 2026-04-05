@@ -98,7 +98,7 @@ namespace BoqExport
                         RvtObjGroup.BoqPhase,
                         ""
                 })
-                .OrderBy(row => row[4])  // Description updated
+                .OrderBy(row => row[0])  // Description updated
                 .ToList();
 
             var outlist = new List<List<string>>
@@ -136,9 +136,15 @@ namespace BoqExport
 
                 if (sizeMatches.Count > 0)
                 {
-                    // First match: main width and height
-                    string widthMain = sizeMatches[0].Groups[1].Value; // e.g., "300"
-                    string height = sizeMatches[0].Groups[2].Value;    // e.g., "80"
+                    // First match: main width and height sorted as max value is width, min value is height
+                    string val1 = sizeMatches[0].Groups[1].Value;
+                    string val2 = sizeMatches[0].Groups[2].Value;
+                    int num1 = int.Parse(val1);
+                    int num2 = int.Parse(val2);
+                    int max = Math.Max(num1, num2);
+                    int min = Math.Min(num1, num2);
+                    string widthMain = max.ToString();
+                    string height = min.ToString();
 
                     if (description.Contains("Reducer") && sizeMatches.Count > 1)
                     {
