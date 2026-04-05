@@ -331,6 +331,8 @@ namespace BoqExport
         {
             List<int> header1Indices = new List<int> { 0 }; // First row is always Header 1
             List<int> header2Indices = new List<int> { 1 }; // Second row is always Header 2
+            List<int> mainCellsIndices = new List<int>(); // Main cells
+
 
             for (int i = 2; i < boqText.Count; i++)
             {
@@ -338,13 +340,21 @@ namespace BoqExport
                 {
                     if (i + 1 < boqText.Count) header1Indices.Add(i + 1); // Next row is Header 1
                     if (i + 2 < boqText.Count) header2Indices.Add(i + 2); // Row after is Header 2
+                    continue;
+                }
+
+                bool indexIsHeader = header1Indices.Contains(i) || header2Indices.Contains(i);
+                if (boqText[i][0] != "" && !indexIsHeader) // Cell with info
+                {
+                    mainCellsIndices.Add(i);
                 }
             }
 
             return new Dictionary<string, List<int>>
             {
                 { "Header1", header1Indices },
-                { "Header2", header2Indices }
+                { "Header2", header2Indices },
+                { "MainCell", mainCellsIndices }
             };
         }
 
@@ -390,6 +400,8 @@ namespace BoqExport
             Dictionary<string, List<int>> headerIndices = GetHeaderIndices(info);
             List<int> header1Indices = headerIndices["Header1"];
             List<int> header2Indices = headerIndices["Header2"];
+            List<int> mainCellIndices = headerIndices["MainCell"];
+
 
             for (int i = 0; i < info.Count; i++)
             {
@@ -406,6 +418,11 @@ namespace BoqExport
                     {
                         cell.Style = "DiRootsHeaderStyle";
                     }
+                    else if (mainCellIndices.Contains(i))
+                    {
+                        cell.Style = "DiRootsMain";
+                    }
+                    
                 }
             }
         }
