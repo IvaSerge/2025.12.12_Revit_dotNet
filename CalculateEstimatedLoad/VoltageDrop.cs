@@ -129,6 +129,8 @@ namespace CalculateEstimatedLoad
         private List<double> getPointLength()
         {
             List<XYZ> circuitPath = RvtElSys.GetCircuitPath().Cast<XYZ>().ToList();
+            if (circuitPath.Count == 0)
+                return new List<double> { 0 };
             List<XYZ> instPointList = new List<XYZ>();
             foreach (FamilyInstance elem in RvtElSys.Elements)
             {
