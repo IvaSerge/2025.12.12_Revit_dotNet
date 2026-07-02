@@ -139,10 +139,21 @@ namespace CalculateEstimatedLoad
                 }
             }
 
+            // Snap each instance point to the nearest point on the circuit path
+            List<XYZ> instPointOnPath = new List<XYZ>();
+            foreach (XYZ instPoint in instPointList)
+            {
+                XYZ nearest = circuitPath
+                    .OrderBy(p => p.DistanceTo(instPoint))
+                    .First();
+
+                instPointOnPath.Add(nearest);
+            }
+
             double currentLength = 0.0;
             List<double> outLength = new List<double>();
             int pointsInPath = circuitPath.Count;
-            int elemsInCircuit = instPointList.Count;
+            int elemsInCircuit = instPointOnPath.Count;
             for (int i = 0; i < pointsInPath; i++)
             {
                 // Single element length = circit Length
@@ -164,7 +175,7 @@ namespace CalculateEstimatedLoad
                     currentLength += currentPoint.DistanceTo(nextPoint);
 
                     // check if the point is Location point of instance
-                    bool isLocPnt = checkIsLocationPoint(nextPoint, instPointList);
+                    bool isLocPnt = checkIsLocationPoint(nextPoint, instPointOnPath);
                     if (isLocPnt == true)
                     {
                         outLength.Add(currentLength);

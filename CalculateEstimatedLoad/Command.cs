@@ -51,9 +51,9 @@ namespace CalculateEstimatedLoad
             FamilySymbol TESTBOARDSYMBOL = GetTestBoardSymbol(ref doc);
             DistributionSysType elSysDistrType = GetDistributionalSystem(ref doc);
 
-            IEnumerable<ElectricalSystem> systemsToCalculate = GetAllElSys(doc);
-            //ElectricalSystem testSystem = doc.GetElement(new ElementId(14889668)) as ElectricalSystem;
-            //IEnumerable<ElectricalSystem> systemsToCalculate = GetAllUpperSys(doc, testSystem);
+            //IEnumerable<ElectricalSystem> systemsToCalculate = GetAllElSys(doc);
+            ElectricalSystem testSystem = doc.GetElement(new ElementId(34451896)) as ElectricalSystem;
+            IEnumerable<ElectricalSystem> systemsToCalculate = GetAllUpperSys(doc, testSystem);
 
             IEnumerable<ElSysCalculator> calcObj = systemsToCalculate.Select(sys => new ElSysCalculator(sys));
 

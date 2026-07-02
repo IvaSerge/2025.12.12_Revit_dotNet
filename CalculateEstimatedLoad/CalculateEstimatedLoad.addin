@@ -1,11 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <RevitAddIns>
 	<AddIn Type="Command">
-		<Name>CalculateEstimatedLoad</Name>
+		<Name>Calculate Estimated Load</Name>
 		<Assembly>CalculateEstimatedLoad\CalculateEstimatedLoad.dll</Assembly>
-		<FullClassName>CalculateEstimatedLoad</FullClassName>
+		<FullClassName>CalculateEstimatedLoad.Command</FullClassName>
 		<AddInId>6F5A8D3B-5C2E-4A1F-B8D9-7E2C1F3A9B4D</AddInId>
+		<Text>Calculate Estimated Load</Text>
+		<VisibilityMode>AlwaysVisible</VisibilityMode>
 		<VendorId>SI</VendorId>
 	</AddIn>
 </RevitAddIns>
-

@@ -2,11 +2,11 @@
 
 	<PropertyGroup>
 		<TargetFramework>net8.0-windows</TargetFramework>
-		<RootNamespace>CalculateEstimatedLoad</RootNamespace>
-		<AssemblyName>CalculateEstimatedLoad</AssemblyName>
 		<OutputType>Library</OutputType>
 		<GenerateAssemblyInfo>True</GenerateAssemblyInfo>
-		<Platforms>AnyCPU;x86;x64</Platforms>
+		<RootNamespace>CalculateEstimatedLoad</RootNamespace>
+		<AssemblyName>CalculateEstimatedLoad</AssemblyName>
+		<Platforms>AnyCPU;x64</Platforms>
 
 	</PropertyGroup>
 
@@ -21,9 +21,7 @@
 	<ItemGroup>
 		<Reference Include="ElementGetter">
 			<HintPath>..\ElementGetter\bin\Debug\net8.0-windows\ElementGetter.dll</HintPath>
-			<Private></Private>
-			<EmbedInteropTypes>False</EmbedInteropTypes>
-			<SpecificVersion>False</SpecificVersion>
+			<Private>True</Private>
 		</Reference>
 		<Reference Include="RevitAPI">
 			<HintPath>..\..\Program Files\Autodesk\Revit 2025\RevitAPI.dll</HintPath>

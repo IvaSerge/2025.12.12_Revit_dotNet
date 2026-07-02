@@ -156,7 +156,7 @@ namespace ChangeSysPath
                                               // Explicitly do NOT call WindowSettings.SaveSettings(window)
 
                         // delete lines from singletone
-                        //TestLine.DeleteRevitElementByIdList(doc, netManagerSingletone.LinesInModel);
+                        TestLine.DeleteRevitElementByIdList(doc, netManagerSingletone.LinesInModel);
 
                     }
                 }

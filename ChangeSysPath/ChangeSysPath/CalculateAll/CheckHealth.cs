@@ -98,6 +98,11 @@ namespace ChangeSysPath.CalculateAll
 
                 ElectricalSystem electricalSystem = elem as ElectricalSystem;
                 ElSys newElSys = null;
+                bool skip = electricalSystem.LookupParameter("Disable_change_ of_ path").AsInteger() == 1;
+
+                // Skip disabled circuits
+                if (skip) { continue; }
+
                 try
                 {
                     newElSys = new ChangeSysPath.CalculationObjects.ElSys(electricalSystem);
