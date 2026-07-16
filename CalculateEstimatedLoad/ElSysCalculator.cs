@@ -112,9 +112,11 @@ namespace CalculateEstimatedLoad
                 subTransaction.Start();
 
                 // Reconnect system from Main to Test board
+                int numOfPoles = RvtElSys.PolesNumber;
+                double checkVoltage = RvtElSys.Voltage;
+                string panelVoltage = TESTBOARD.get_Parameter(BuiltInParameter.RBS_FAMILY_CONTENT_DISTRIBUTION_SYSTEM).AsValueString();
                 RvtElSys.SelectPanel(TESTBOARD);
                 doc.Regenerate();
-                int numOfPoles = RvtElSys.PolesNumber;
 
                 // Get parameters from the test board
                 Parameter rvtDemandFactorParam = TESTBOARD.get_Parameter(

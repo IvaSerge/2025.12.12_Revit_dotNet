@@ -15,14 +15,18 @@ namespace CalculateEstimatedLoad
         internal static DistributionSysType GetDistributionalSystem(ref Document doc)
         {
             // We need EU standard voltage system
-            // 400V 3phase
+            // 400V 3phase, but 230V still needed
             FilteredElementCollector collector = new FilteredElementCollector(doc);
             DistributionSysType outSysType = collector
                 .OfClass(typeof(DistributionSysType))
                 .Cast<DistributionSysType>()
                 .FirstOrDefault(sysType =>
                  sysType.ElectricalPhase == Autodesk.Revit.DB.Electrical.ElectricalPhase.ThreePhase
-                 && Math.Round(sysType.VoltageLineToLine.MaxValue) == 400.0) 
+                 && Math.Round(sysType.VoltageLineToLine.MaxValue) == 400.0
+                 && sysType.VoltageLineToGround != null
+                 && Math.Round(sysType.VoltageLineToGround.MaxValue) == 230.0
+                 ) 
+                
             ?? throw new ArgumentNullException(nameof(DistributionSysType), "Element not found");
 
             return outSysType;
