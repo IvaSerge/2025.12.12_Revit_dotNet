@@ -19,6 +19,7 @@ namespace Wpf_MainWindow
                     string boqRevision = vm.BoqRevision;
                     string revitSeqNumber = vm.RevitSeqNumber;
                     string revitBoqPhase = vm.RevitBoqPhase;
+                    string cableSpare = vm.CableSpare;
                     string folderPath = vm.FolderPath;
                 }
             };

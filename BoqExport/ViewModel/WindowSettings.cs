@@ -23,6 +23,7 @@ namespace BoqExport.ViewModel
             public string BoqRevision { get; set; }
             public string RevitSeqNumber { get; set; }
             public string ReivtBoqPhase { get; set; }
+            public string CableSpare { get; set; }
             public string FolderPath { get; set; }
         }
 
@@ -55,6 +56,7 @@ namespace BoqExport.ViewModel
                     BoqRevision = "0",
                     RevitSeqNumber = "1",
                     ReivtBoqPhase = "LP5",
+                    CableSpare = "10",
                     FolderPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                 };
             }
@@ -64,6 +66,7 @@ namespace BoqExport.ViewModel
             vm.BoqRevision = settings.BoqRevision;
             vm.RevitSeqNumber = settings.RevitSeqNumber;
             vm.RevitBoqPhase = settings.ReivtBoqPhase;
+            vm.CableSpare = settings.CableSpare ?? "10";
             vm.FolderPath = settings.FolderPath;
         }
 
@@ -78,6 +81,7 @@ namespace BoqExport.ViewModel
                     BoqRevision = vm.BoqRevision,
                     RevitSeqNumber = vm.RevitSeqNumber,
                     ReivtBoqPhase = vm.RevitBoqPhase,
+                    CableSpare = vm.CableSpare,
                     FolderPath = vm.FolderPath
                 };
 
