@@ -19,6 +19,10 @@ namespace BoqExport
 
         public static Document Doc { get; set; }
         public static string BoqPhase { get; set; }
+        /// <summary>
+        /// Cable length multiplier from window spare % (e.g. 10% spare → 1.1).
+        /// </summary>
+        public static double CableSpare { get; set; } = 1.1;
         public string BicString { get; set; }
         public OrderedDictionary ParametersToExport { get; set; } // Excel Name - BIP pair
         public string BicName

@@ -25,6 +25,9 @@ namespace BoqExport
             // Call method from RevitModel
             RvtObjGroup.Doc = doc;
             RvtObjGroup.BoqPhase = BoqPhase;
+
+            // Window shows spare % (e.g. "10"); coefficient is 1 + 0.1 = 1.1
+            RvtObjGroup.CableSpare = ViewModel.WindowSettings.GetCableSpareCoefficient(vm.CableSpare);
             var firstPageInfo = new FirstPageInfo.FirstPageInfo(doc, RvtSeqNum, BoqRev, BoqNum);
 
             // Get list of sheets in revision

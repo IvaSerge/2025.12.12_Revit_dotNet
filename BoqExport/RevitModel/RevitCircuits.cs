@@ -61,7 +61,7 @@ namespace BoqExport
                 string wireType = _getWireType(elSys);
                 string sysWireType = string.IsNullOrEmpty(wireType) ? "Wire type not found" : wireType;
                 string sysLength = _getWireLength(elSys);
-                double sysLengthSpareDouble = Math.Ceiling(double.Parse(sysLength) * 1.1);
+                double sysLengthSpareDouble = Math.Ceiling(double.Parse(sysLength) * RvtObjGroup.CableSpare);
                 string sysLengthSpare = sysLengthSpareDouble.ToString();
 
                 // XLSX info
@@ -95,7 +95,8 @@ namespace BoqExport
         protected override List<List<string>> _GetGroupedList(List<List<string>> notSortedList)
         {
             var headerCat = new List<string> { "Cable", "", "", "", "" };
-            var headerList = new List<string> { "Description", "Length", "Length +10% spare, m", "Change number", "Comments" };
+            string sparePercentLabel = ((RvtObjGroup.CableSpare - 1.0) * 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            var headerList = new List<string> { "Description", "Length", $"Length +{sparePercentLabel}% spare, m", "Change number", "Comments" };
             var footer = new List<string> { "", "", "", "", "" };
             var uniqueGroups = notSortedList
                 .OrderBy(row => row[5])  // wire Type
