@@ -11,6 +11,7 @@ namespace Wpf_MainWindow
         private string _revitSeqNumber;
         private string _revitBoqPhase;
         private string _folderPath;
+        private string _cableSpare;
 
         public bool OkWasPressed { get; private set; }
 
@@ -37,7 +38,11 @@ namespace Wpf_MainWindow
             get => _revitBoqPhase;
             set { _revitBoqPhase = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("RevitBoqPhase")); }
         }
-
+        public string CableSpare
+        {
+            get => _cableSpare;
+            set { _cableSpare = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("CableSpare")); }
+        }
         public string FolderPath
         {
             get => _folderPath;

@@ -19,6 +19,7 @@
             <local:CustomTextBox x:Name="BoqRevision" ControlTitle="BOQ Revision:" InputText="{Binding BoqRevision, UpdateSourceTrigger=PropertyChanged}"/>
             <local:CustomTextBox x:Name="RevitSeqNumber" ControlTitle="Revit Revision Seq. Number:" InputText="{Binding RevitSeqNumber, UpdateSourceTrigger=PropertyChanged}"/>
             <local:CustomTextBox x:Name="RevitBoqPhase" ControlTitle="Revit BOQ Phase Parameter value:" InputText="{Binding RevitBoqPhase, UpdateSourceTrigger=PropertyChanged}"/>
+            <local:CustomTextBox x:Name="CableSpare" ControlTitle="Set cable spare:" InputText="{Binding RevitBoqPhase, UpdateSourceTrigger=PropertyChanged}"/>
             <local:FolderPickerControl x:Name="FolderPicker" FolderPath="{Binding FolderPath, UpdateSourceTrigger=PropertyChanged}"/>
         </StackPanel>
  
