@@ -139,7 +139,7 @@ namespace BoqExport
             ElectricalSystemType circuitSystemType = electricalSystem.SystemType;
             bool isElectrical = circuitSystemType == ElectricalSystemType.PowerCircuit;
             bool isData = circuitSystemType == ElectricalSystemType.Data;
-            bool haveDescription = GetParamVal(electricalSystem, "Cable Description") != null;
+            bool haveDescription = !string.IsNullOrEmpty(GetParamVal(electricalSystem, "Cable Description"));
 
             // Conditions for cable types
             bool elecNonStandardCable = haveDescription; // Use description if present
