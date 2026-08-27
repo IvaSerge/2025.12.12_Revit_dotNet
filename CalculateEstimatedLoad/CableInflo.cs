@@ -1,13 +1,14 @@
 ﻿using Autodesk.Revit.DB;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace CalculateEstimatedLoad
 {
     internal class CableInfo
     {
-        private static readonly Dictionary<string, List<double>> cabDict = new Dictionary<string, List<double>>()
+        private static readonly Dictionary<string, List<double>> cabDictCu = new Dictionary<string, List<double>>()
         {
            // cross-section | R Om/km | X Om/km
            { "1.5", new List<double>{13.384, 0.08} },
@@ -26,24 +27,58 @@ namespace CalculateEstimatedLoad
            { "160", new List<double> {0.042, 0.013} },
            { "3200", new List<double> {0.019, 0.005} }
         };
+
+        private static readonly Dictionary<string, List<double>> cabDictAl = new Dictionary<string, List<double>>()
+        {
+            // cross-section | R Ohm/km (max DC at 20°C) | X Ohm/km (approx. inductive reactance at 50 Hz, multi-core)
+            { "25", new List<double> {1.20, 0.081} },
+            { "35", new List<double> {0.868, 0.078} },
+            { "50", new List<double> {0.641, 0.078} },
+            { "70", new List<double> {0.443, 0.075} },
+            { "95", new List<double> {0.320, 0.076} },
+            { "120", new List<double> {0.253, 0.074} },
+            { "150", new List<double> {0.206, 0.075} },
+            { "185", new List<double> {0.164, 0.074} },
+        };
+
         public static List<double> GetCableInfo(string wireType)
         {
-            Regex regex = new Regex(@"^(?:(\d*) runs of )?\d-#(\d*\.?\d),");
+            // Parce wire size string
+            // Groups[1] - cable type
+            // Groups[2] - numer of runs
+            // Groups[3] - number of phase wires
+            // Groups[4] - phase wire size
+            Regex regex = new Regex(
+                @"^(\S+)\s+(?:w/o\s+N\s+)?(?:(\d+)\s+runs\s+of\s+)?(\d+)-#(\d*\.?\d+)",
+                RegexOptions.IgnoreCase | RegexOptions.Compiled
+            );
+
+
             Match match = regex.Match(wireType);
 
             if (match.Success)
             {
                 // Get number of runs
                 int numberOfRuns = 1; // Default value
-                if (!string.IsNullOrEmpty(match.Groups[1].Value))
+                if (!string.IsNullOrEmpty(match.Groups[2].Value))
                 {
-                    numberOfRuns = int.Parse(match.Groups[1].Value);
+                    numberOfRuns = int.Parse(match.Groups[2].Value);
                 }
 
+                // Get cable type
+                string cableType = match.Groups[1].Value.TrimEnd('.');
+
+                // Get correct cable dictionary
+                // Aluminium cable types: NAYCWY, NAYY
+                string[] aluCablesList = { "NAYCWY", "NAYY" };
+                bool isAluminium = aluCablesList.Any(al =>
+                    cableType.IndexOf(al, StringComparison.OrdinalIgnoreCase) >= 0);
+                Dictionary<string, List<double>> currentCabDict = isAluminium ? cabDictAl : cabDictCu;
+
                 // Check if cable size is in preset dictionary
-                string cableSize = match.Groups[2].Value;
+                string cableSize = match.Groups[4].Value;
                 if (
-                    !string.IsNullOrEmpty(cableSize) && cabDict.TryGetValue(cableSize, out List<double> cableValues))
+                    !string.IsNullOrEmpty(cableSize) && currentCabDict.TryGetValue(cableSize, out List<double> cableValues))
                 {
                     double cableR = cableValues[0];
                     double cableX = cableValues[1];
