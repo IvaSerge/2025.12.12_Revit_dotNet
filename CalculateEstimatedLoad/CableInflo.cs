@@ -8,9 +8,13 @@ namespace CalculateEstimatedLoad
 {
     internal class CableInfo
     {
+        // R at conductor operating temperature ~70°C (PVC), not ambient.
+        // Base: IEC 60228 max DC R at 20°C × [1 + α·(70−20)]
+        // Cu α=0.00393 → ×1.1965; Al α=0.00403 → ×1.2015
+        // X ≈ inductive reactance at 50 Hz, multi-core (temperature-independent)
         private static readonly Dictionary<string, List<double>> cabDictCu = new Dictionary<string, List<double>>()
         {
-           // cross-section | R Om/km | X Om/km
+           // cross-section | R Ohm/km @ 70°C | X Ohm/km
            { "1.5", new List<double>{13.384, 0.08} },
            { "2.5", new List<double>{8.855, 0.08} },
            { "4", new List<double> {5.509, 0.08} },
@@ -30,15 +34,15 @@ namespace CalculateEstimatedLoad
 
         private static readonly Dictionary<string, List<double>> cabDictAl = new Dictionary<string, List<double>>()
         {
-            // cross-section | R Ohm/km (max DC at 20°C) | X Ohm/km (approx. inductive reactance at 50 Hz, multi-core)
-            { "25", new List<double> {1.20, 0.081} },
-            { "35", new List<double> {0.868, 0.078} },
-            { "50", new List<double> {0.641, 0.078} },
-            { "70", new List<double> {0.443, 0.075} },
-            { "95", new List<double> {0.320, 0.076} },
-            { "120", new List<double> {0.253, 0.074} },
-            { "150", new List<double> {0.206, 0.075} },
-            { "185", new List<double> {0.164, 0.074} },
+            // cross-section | R Ohm/km @ 70°C | X Ohm/km
+            { "25", new List<double> {1.442, 0.081} },
+            { "35", new List<double> {1.043, 0.078} },
+            { "50", new List<double> {0.770, 0.078} },
+            { "70", new List<double> {0.532, 0.075} },
+            { "95", new List<double> {0.384, 0.076} },
+            { "120", new List<double> {0.304, 0.074} },
+            { "150", new List<double> {0.248, 0.075} },
+            { "185", new List<double> {0.197, 0.074} },
         };
 
         public static List<double> GetCableInfo(string wireType)
