@@ -1,296 +1,297 @@
 {
     "1-#1.5, 1-#1.5, 1-#1.5": {
         "Diameter_mm": 8.3,
-        "Width_mm":  8.3,
+        "Width_mm": 8.3,
         "Weight_kg_m": 0.12
     },
     "1-#1.5, 1-#1.5 mm, 1-#1.5": {
         "Diameter_mm": 8.3,
-        "Width_mm":  8.3,
+        "Width_mm": 8.3,
         "Weight_kg_m": 0.12
     },
     "1-#2.5, 1-#2.5 mm, 1-#2.5": {
         "Diameter_mm": 9.5,
-        "Width_mm":  9.5,
+        "Width_mm": 9.5,
         "Weight_kg_m": 0.169
     },
     "1-#2.5, 1-#2.5, 1-#2.5": {
         "Diameter_mm": 9.5,
-        "Width_mm":  9.5,
+        "Width_mm": 9.5,
         "Weight_kg_m": 0.169
     },
     "1-#4, 1-#4 mm, 1-#4": {
         "Diameter_mm": 11,
-        "Width_mm":  11,
+        "Width_mm": 11,
         "Weight_kg_m": 0.238
     },
     "1-#6, 1-#6 mm, 1-#6": {
         "Diameter_mm": 12.2,
-        "Width_mm":  12.2,
+        "Width_mm": 12.2,
         "Weight_kg_m": 0.315
     },
     "1-#10, 1-#10 mm, 1-#10": {
         "Diameter_mm": 14.8,
-        "Width_mm":  14.8,
+        "Width_mm": 14.8,
         "Weight_kg_m": 0.489
     },
     "1-#16, 1-#16 mm, 1-#16": {
-        "Diameter_mm": 17.6,
-        "Width_mm":  17.6,
-        "Weight_kg_m": 0.73
+        "Diameter_mm": 22.0,
+        "Width_mm": 22.0,
+        "Weight_kg_m": 1.0
     },
     "1-#16, 1-#16, 1-#16": {
-        "Diameter_mm": 17.6,
-        "Width_mm":  17.6,
-        "Weight_kg_m": 0.73
+        "Diameter_mm": 22.0,
+        "Width_mm": 22.0,
+        "Weight_kg_m": 1.0
     },
 
 
     "3-#1.5, 1-#1.5, 1-#1.5": {
         "Diameter_mm": 9.9,
-        "Width_mm":  9.9,
-        "Weight_kg_m": 175
+        "Width_mm": 9.9,
+        "Weight_kg_m": 0.175
     },
     "3-#2.5, 1-#2.5": {
         "Diameter_mm": 10.3,
-        "Width_mm":  10.3,
+        "Width_mm": 10.3,
         "Weight_kg_m": 0.203
     },
     "3-#2.5, 1-#2.5 mm, 1-#2.5": {
         "Diameter_mm": 11.1,
-        "Width_mm":  11.1,
+        "Width_mm": 11.1,
         "Weight_kg_m": 0.244
     },
     "3-#2.5, 1-#2.5, 1-#2.5": {
         "Diameter_mm": 11.1,
-        "Width_mm":  11.1,
+        "Width_mm": 11.1,
         "Weight_kg_m": 0.244
     },
     "3-#4, 1-#4": {
         "Diameter_mm": 12.3,
-        "Width_mm":  12.3,
+        "Width_mm": 12.3,
         "Weight_kg_m": 0.3
     },
     "3-#4, 1-#4 mm, 1-#4": {
         "Diameter_mm": 13.3,
-        "Width_mm":  13.3,
+        "Width_mm": 13.3,
         "Weight_kg_m": 0.362
     },
     "3-#6, 1-#6": {
         "Diameter_mm": 13.5,
-        "Width_mm":  13.5,
+        "Width_mm": 13.5,
         "Weight_kg_m": 0.393
     },
     "3-#6, 1-#6 mm, 1-#6": {
         "Diameter_mm": 14.6,
-        "Width_mm":  14.6,
+        "Width_mm": 14.6,
         "Weight_kg_m": 0.478
     },
     "3-#10, 1-#10": {
         "Diameter_mm": 16.2,
-        "Width_mm":  16.2,
+        "Width_mm": 16.2,
         "Weight_kg_m": 0.604
     },
     "3-#10, 1-#10 mm, 1-#10": {
         "Diameter_mm": 17.9,
-        "Width_mm":  17.9,
+        "Width_mm": 17.9,
         "Weight_kg_m": 0.751
     },
     "3-#16, 1-#16": {
-        "Diameter_mm": 19.3,
-        "Width_mm":  19.3,
-        "Weight_kg_m": 0.907
+        "Diameter_mm": 22.0,
+        "Width_mm": 22.0,
+        "Weight_kg_m": 1.0
     },
     "3-#16, 1-#16 mm, 1-#16": {
-        "Diameter_mm": 21.6,
-        "Width_mm":  21.6,
-        "Weight_kg_m": 1.138
+        "Diameter_mm": 25.0,
+        "Width_mm": 25.0,
+        "Weight_kg_m": 1.25
     },
     "3-#16, 1-#16, 1-#16": {
-        "Diameter_mm": 21.6,
-        "Width_mm":  21.6,
-        "Weight_kg_m": 1.138
+        "Diameter_mm": 25.0,
+        "Width_mm": 25.0,
+        "Weight_kg_m": 1.25
     },
     "3-#25, 1-#16": {
-        "Diameter_mm": 25.3,
-        "Width_mm":  25.3,
-        "Weight_kg_m": 1.294
+        "Diameter_mm": 28.0,
+        "Width_mm": 28.0,
+        "Weight_kg_m": 1.55
     },
     "3-#25, 1-#25 mm, 1-#16": {
-        "Diameter_mm": 28,
-        "Width_mm":  28,
-        "Weight_kg_m": 1.71
+        "Diameter_mm": 30.5,
+        "Width_mm": 30.5,
+        "Weight_kg_m": 1.8
     },
     "3-#35, 1-#16": {
-        "Diameter_mm": 28.3,
-        "Width_mm":  28.3,
-        "Weight_kg_m": 1.685
+        "Diameter_mm": 28.5,
+        "Width_mm": 28.5,
+        "Weight_kg_m": 1.75
     },
     "3-#35, 1-#35 mm, 1-#16": {
-        "Diameter_mm": 28.6,
-        "Width_mm":  28.6,
-        "Weight_kg_m": 1.99
+        "Diameter_mm": 31.5,
+        "Width_mm": 31.5,
+        "Weight_kg_m": 2.05
     },
     "3-#50, 1-#25": {
-        "Diameter_mm": 28.7,
-        "Width_mm":  28.7,
-        "Weight_kg_m": 2.12
+        "Diameter_mm": 31.5,
+        "Width_mm": 31.5,
+        "Weight_kg_m": 2.25
     },
     "3-#50, 1-#50 mm, 1-#25": {
-        "Diameter_mm": 32.8,
-        "Width_mm":  32.8,
-        "Weight_kg_m": 2.69
+        "Diameter_mm": 35.5,
+        "Width_mm": 35.5,
+        "Weight_kg_m": 2.7
     },
     "3-#70, 1-#35": {
-        "Diameter_mm": 33.8,
-        "Width_mm":  33.8,
-        "Weight_kg_m": 2.94
+        "Diameter_mm": 35.5,
+        "Width_mm": 35.5,
+        "Weight_kg_m": 2.95
     },
 
     "3-#70, 1-#70 mm, 1-#35": {
-        "Diameter_mm": 36.8,
-        "Width_mm":  36.8,
-        "Weight_kg_m": 3.65
+        "Diameter_mm": 39.5,
+        "Width_mm": 39.5,
+        "Weight_kg_m": 3.75
     },
     "2 runs of 3-#70, 1-#35": {
-        "Diameter_mm": 33.8,
-        "Width_mm": 67.6,
-        "Weight_kg_m": 7.3
+        "Diameter_mm": 35.5,
+        "Width_mm": 71.0,
+        "Weight_kg_m": 5.9
     },
 
     "3-#95, 1-#50": {
-        "Diameter_mm": 37.8,
-        "Width_mm": 37.8,
-        "Weight_kg_m": 3.87
+        "Diameter_mm": 40.5,
+        "Width_mm": 40.5,
+        "Weight_kg_m": 4.1
     },
     "3-#95, 1-#95 mm, 1-#50": {
-        "Diameter_mm": 43.9,
-        "Width_mm": 43.9,
-        "Weight_kg_m": 5.01
+        "Diameter_mm": 43.5,
+        "Width_mm": 43.5,
+        "Weight_kg_m": 5.0
     },
 
     "3-#120, 1-#70": {
-        "Diameter_mm": 40.8,
-        "Width_mm": 40.8,
-        "Weight_kg_m": 4.78
+        "Diameter_mm": 43.5,
+        "Width_mm": 43.5,
+        "Weight_kg_m": 5.05
     },
 
     "2 runs of 3-#120, 1-#70": {
-        "Diameter_mm": 40.8,
-        "Width_mm": 81.6,
-        "Weight_kg_m": 9.56
+        "Diameter_mm": 43.5,
+        "Width_mm": 87.0,
+        "Weight_kg_m": 10.1
     },
     "3 runs of 3-#120, 1-#70": {
-        "Diameter_mm": 40.8,
-        "Width_mm": 122.4,
-        "Weight_kg_m": 14.34
+        "Diameter_mm": 43.5,
+        "Width_mm": 130.5,
+        "Weight_kg_m": 15.15
     },
     "4 runs of 3-#120, 1-#70": {
-        "Diameter_mm": 40.8,
-        "Width_mm": 163.2,
-        "Weight_kg_m": 19.12
+        "Diameter_mm": 43.5,
+        "Width_mm": 174.0,
+        "Weight_kg_m": 20.2
     },
 
     "3-#120, 1-#120 mm, 1-#70": {
-        "Diameter_mm": 47,
-        "Width_mm": 47,
-        "Weight_kg_m": 6.74
+        "Diameter_mm": 49.5,
+        "Width_mm": 49.5,
+        "Weight_kg_m": 6.35
     },
     "2 runs of 3-#120, 1-#120 mm, 1-#70": {
-        "Diameter_mm": 47,
-        "Width_mm": 94,
-        "Weight_kg_m": 13
+        "Diameter_mm": 49.5,
+        "Width_mm": 99.0,
+        "Weight_kg_m": 12.7
     },
     "3 runs of 3-#120, 1-#120 mm, 1-#70": {
-        "Diameter_mm": 47,
-        "Width_mm": 141,
-        "Weight_kg_m": 20.22
+        "Diameter_mm": 49.5,
+        "Width_mm": 148.5,
+        "Weight_kg_m": 19.05
     },
     "4 runs of 3-#120, 1-#120 mm, 1-#70": {
-        "Diameter_mm": 47,
-        "Width_mm": 188,
-        "Weight_kg_m": 26.96
+        "Diameter_mm": 49.5,
+        "Width_mm": 198.0,
+        "Weight_kg_m": 25.4
     },
     "5 runs of 3-#120, 1-#120 mm, 1-#70": {
-        "Diameter_mm": 47,
-        "Width_mm": 235,
-        "Weight_kg_m": 33.7
+        "Diameter_mm": 49.5,
+        "Width_mm": 247.5,
+        "Weight_kg_m": 31.75
     },
     "6 runs of 3-#120, 1-#120 mm, 1-#70": {
-        "Diameter_mm": 47,
-        "Width_mm": 282,
-        "Weight_kg_m": 40.44
+        "Diameter_mm": 49.5,
+        "Width_mm": 297.0,
+        "Weight_kg_m": 38.1
     },
 
     "3-#150, 1-#70": {
-        "Diameter_mm": 45,
-        "Width_mm": 45,
-        "Weight_kg_m": 5.87
+        "Diameter_mm": 47.5,
+        "Width_mm": 47.5,
+        "Weight_kg_m": 6.0
     },
     "2 runs of 3-#150, 1-#70": {
-        "Diameter_mm": 45,
-        "Width_mm": 90,
-        "Weight_kg_m": 11.74
+        "Diameter_mm": 47.5,
+        "Width_mm": 95.0,
+        "Weight_kg_m": 12.0
     },
     "3 runs of 3-#150, 1-#70": {
-        "Diameter_mm": 45,
-        "Width_mm": 135,
-        "Weight_kg_m": 17.61
+        "Diameter_mm": 47.5,
+        "Width_mm": 142.5,
+        "Weight_kg_m": 18.0
     },
     "4 runs of 3-#150, 1-#70": {
-        "Diameter_mm": 45,
-        "Width_mm": 180,
-        "Weight_kg_m": 23.48
+        "Diameter_mm": 47.5,
+        "Width_mm": 190.0,
+        "Weight_kg_m": 24.0
     },
     "5 runs of 3-#150, 1-#70": {
-        "Diameter_mm": 45,
-        "Width_mm": 225,
-        "Weight_kg_m": 29.35
+        "Diameter_mm": 47.5,
+        "Width_mm": 237.5,
+        "Weight_kg_m": 30.0
     },
     "6 runs of 3-#150, 1-#70": {
-        "Diameter_mm": 45,
-        "Width_mm": 270,
-        "Weight_kg_m": 35.22 },
+        "Diameter_mm": 47.5,
+        "Width_mm": 285.0,
+        "Weight_kg_m": 36.0
+    },
 
     "3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 270,
-        "Weight_kg_m": 7.99
+        "Diameter_mm": 51.0,
+        "Width_mm": 51.0,
+        "Weight_kg_m": 7.65
     },
     "2 runs of 3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 102,
-        "Weight_kg_m": 15.98
+        "Diameter_mm": 51.0,
+        "Width_mm": 102.0,
+        "Weight_kg_m": 15.3
     },
     "3 runs of 3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 153,
-        "Weight_kg_m": 23.97
+        "Diameter_mm": 51.0,
+        "Width_mm": 153.0,
+        "Weight_kg_m": 22.95
     },
     "4 runs of 3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 204,
-        "Weight_kg_m": 31.96
+        "Diameter_mm": 51.0,
+        "Width_mm": 204.0,
+        "Weight_kg_m": 30.6
     },
     "5 runs of 3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 255,
-        "Weight_kg_m": 39.95
+        "Diameter_mm": 51.0,
+        "Width_mm": 255.0,
+        "Weight_kg_m": 38.25
     },
     "6 runs of 3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 306,
-        "Weight_kg_m": 47.94
+        "Diameter_mm": 51.0,
+        "Width_mm": 306.0,
+        "Weight_kg_m": 45.9
     },
     "7 runs of 3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 357,
-        "Weight_kg_m": 55.93
+        "Diameter_mm": 51.0,
+        "Width_mm": 357.0,
+        "Weight_kg_m": 53.55
     },
     "8 runs of 3-#150, 1-#150 mm, 1-#70": {
-        "Diameter_mm": 51,
-        "Width_mm": 408,
-        "Weight_kg_m": 63.92
+        "Diameter_mm": 51.0,
+        "Width_mm": 408.0,
+        "Weight_kg_m": 61.2
     },
 
     "3x(1x150)": {
@@ -311,17 +312,17 @@
 
     "NYM-J 3-#2.5, 1-#2.5 mm, 1-#2.5": {
         "Diameter_mm": 11.1,
-        "Width_mm":  11.1,
+        "Width_mm": 11.1,
         "Weight_kg_m": 0.244
     },
     "NYM-J 5-#2.5, 1-#2.5 mm, 1-#2.5": {
         "Diameter_mm": 15.5,
-        "Width_mm":  15.5,
+        "Width_mm": 15.5,
         "Weight_kg_m": 0.450
     },
     "NYY-J 5-#4, 1-#4 mm, 1-#4": {
         "Diameter_mm": 18.5,
-        "Width_mm":  18.5,
+        "Width_mm": 18.5,
         "Weight_kg_m": 0.640
     },
 
