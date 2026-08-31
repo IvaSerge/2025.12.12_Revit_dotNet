@@ -33,8 +33,10 @@ namespace CalculateEstimatedLoad
             double cableZ = 0;
             try
             {
+                string cableType = RvtElSys.WireType.Name;
                 string cableSize = RvtElSys.WireSizeString;
-                cableInfo = GetCableInfo(cableSize);
+                string wireTypeString = $"{cableType} {cableSize}";
+                cableInfo = GetCableInfo(wireTypeString);
                 double cableR = cableInfo[0];
                 double cableX = cableInfo[1];
                 double cosPhi = Math.Round(RvtElSys.PowerFactor, 3);

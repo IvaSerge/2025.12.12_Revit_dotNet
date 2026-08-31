@@ -45,58 +45,64 @@ namespace CalculateEstimatedLoad
             { "185", new List<double> {0.197, 0.074} },
         };
 
+        /// <summary>
+        /// VDE designation: N+A+... = aluminium (NAYY, NAYCWY, NA2XY).
+        /// Copper is N+Y+... (NYY, NYM, NYCWY).
+        /// Important: "NAYCWY" does NOT contain substring "NAYY" (NAY-C-WY vs NAY-Y),
+        /// so checking only "NAYY" would wrongly classify NAYCWY as copper.
+        /// </summary>
+        private static bool IsAluminiumCable(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+
+            // Longer names first
+            string[] aluCablesList = { "NAYCWY", "NAYY" };
+            foreach (string al in aluCablesList)
+            {
+                if (text.IndexOf(al, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
+
+            // Fallback: any token starting with NA (aluminium conductor letter)
+            return Regex.IsMatch(text, @"\bNA[A-Z0-9]", RegexOptions.IgnoreCase);
+        }
+
         public static List<double> GetCableInfo(string wireType)
         {
-            // Parce wire size string
-            // Groups[1] - cable type
-            // Groups[2] - numer of runs
-            // Groups[3] - number of phase wires
-            // Groups[4] - phase wire size
-            Regex regex = new Regex(
-                @"^(\S+)\s+(?:w/o\s+N\s+)?(?:(\d+)\s+runs\s+of\s+)?(\d+)-#(\d*\.?\d+)",
-                RegexOptions.IgnoreCase | RegexOptions.Compiled
-            );
+            if (string.IsNullOrWhiteSpace(wireType))
+                return new List<double> { 0, 0 };
 
+            // Material from full string (not only first regex group)
+            bool isAluminium = IsAluminiumCable(wireType);
+            Dictionary<string, List<double>> currentCabDict = isAluminium ? cabDictAl : cabDictCu;
 
-            Match match = regex.Match(wireType);
+            // Number of parallel runs (default 1)
+            int numberOfRuns = 1;
+            Match runsMatch = Regex.Match(
+                wireType,
+                @"(\d+)\s+runs\s+of\s+",
+                RegexOptions.IgnoreCase);
+            if (runsMatch.Success)
+                numberOfRuns = int.Parse(runsMatch.Groups[1].Value);
 
-            if (match.Success)
+            // First phase conductor size: N-#size (e.g. 3-#25 from "NAYCWY 3-#25, 1-#25 mm, 1-#16")
+            Match sizeMatch = Regex.Match(
+                wireType,
+                @"(\d+)-#(\d*\.?\d+)",
+                RegexOptions.IgnoreCase);
+            if (!sizeMatch.Success)
+                return new List<double> { 0, 0 };
+
+            string cableSize = sizeMatch.Groups[2].Value;
+            if (currentCabDict.TryGetValue(cableSize, out List<double> cableValues))
             {
-                // Get number of runs
-                int numberOfRuns = 1; // Default value
-                if (!string.IsNullOrEmpty(match.Groups[2].Value))
-                {
-                    numberOfRuns = int.Parse(match.Groups[2].Value);
-                }
-
-                // Get cable type
-                string cableType = match.Groups[1].Value.TrimEnd('.');
-
-                // Get correct cable dictionary
-                // Aluminium cable types: NAYCWY, NAYY
-                string[] aluCablesList = { "NAYCWY", "NAYY" };
-                bool isAluminium = aluCablesList.Any(al =>
-                    cableType.IndexOf(al, StringComparison.OrdinalIgnoreCase) >= 0);
-                Dictionary<string, List<double>> currentCabDict = isAluminium ? cabDictAl : cabDictCu;
-
-                // Check if cable size is in preset dictionary
-                string cableSize = match.Groups[4].Value;
-                if (
-                    !string.IsNullOrEmpty(cableSize) && currentCabDict.TryGetValue(cableSize, out List<double> cableValues))
-                {
-                    double cableR = cableValues[0];
-                    double cableX = cableValues[1];
-                    return new List<double>{cableR / numberOfRuns, cableX / numberOfRuns};
-                }
-                else
-                {
-                    return new List<double>{0, 0};
-                }
+                double cableR = cableValues[0];
+                double cableX = cableValues[1];
+                return new List<double> { cableR / numberOfRuns, cableX / numberOfRuns };
             }
-            else
-            {
-                return new List<double>{0, 0};
-            }
+
+            return new List<double> { 0, 0 };
         }
     }
 }
