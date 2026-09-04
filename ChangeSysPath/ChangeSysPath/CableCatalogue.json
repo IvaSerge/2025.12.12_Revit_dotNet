@@ -310,22 +310,6 @@
         "Weight_kg_m": 6.792
     },
 
-    "NYM-J 3-#2.5, 1-#2.5 mm, 1-#2.5": {
-        "Diameter_mm": 11.1,
-        "Width_mm": 11.1,
-        "Weight_kg_m": 0.244
-    },
-    "NYM-J 5-#2.5, 1-#2.5 mm, 1-#2.5": {
-        "Diameter_mm": 15.5,
-        "Width_mm": 15.5,
-        "Weight_kg_m": 0.450
-    },
-    "NYY-J 5-#4, 1-#4 mm, 1-#4": {
-        "Diameter_mm": 18.5,
-        "Width_mm": 18.5,
-        "Weight_kg_m": 0.640
-    },
-
     "LAN 250 (S/FTP)": {
         "Diameter_mm": 6.8,
         "Width_mm": 6.8,
