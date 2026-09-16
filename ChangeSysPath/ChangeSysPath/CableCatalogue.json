@@ -44,6 +44,26 @@
         "Width_mm": 22.0,
         "Weight_kg_m": 1.0
     },
+    "1-#25, 1-#25 mm, 1-#25": {
+        "Diameter_mm": 24.0,
+        "Width_mm": 24.0,
+        "Weight_kg_m": 1.32
+    },
+    "1-#25, 1-#25, 1-#25": {
+        "Diameter_mm": 24.0,
+        "Width_mm": 24.0,
+        "Weight_kg_m": 1.32
+    },
+    "1-#35, 1-#35 mm, 1-#35": {
+        "Diameter_mm": 25.0,
+        "Width_mm": 25.0,
+        "Weight_kg_m": 1.45
+    },
+    "1-#35, 1-#35, 1-#35": {
+        "Diameter_mm": 25.0,
+        "Width_mm": 26.0,
+        "Weight_kg_m": 1.45
+    },
 
 
     "3-#1.5, 1-#1.5, 1-#1.5": {

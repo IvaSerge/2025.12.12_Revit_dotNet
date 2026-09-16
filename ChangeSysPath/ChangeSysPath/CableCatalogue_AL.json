@@ -206,5 +206,36 @@
         "Diameter_mm": 53.3,
         "Width_mm": 426.4,
         "Weight_kg_m": 30.504
+    },
+
+    "3-#185, 1-#185 mm, 1-#95": {
+        "Diameter_mm": 56,
+        "Width_mm": 56,
+        "Weight_kg_m": 50.0
+    },
+    "2 runs of 3-#185, 1-#185 mm, 1-#95": {
+        "Diameter_mm": 56,
+        "Width_mm": 112,
+        "Weight_kg_m": 100.0
+    },
+    "3 runs of 3-#185, 1-#185 mm, 1-#95": {
+        "Diameter_mm": 56,
+        "Width_mm": 168,
+        "Weight_kg_m": 150.0
+    },
+    "4 runs of 3-#185, 1-#185 mm, 1-#95": {
+        "Diameter_mm": 56,
+        "Width_mm": 224,
+        "Weight_kg_m": 200.0
+    },
+    "5 runs of 3-#185, 1-#185 mm, 1-#95": {
+        "Diameter_mm": 56,
+        "Width_mm": 280,
+        "Weight_kg_m": 250.0
+    },
+    "6 runs of 3-#185, 1-#185 mm, 1-#95": {
+        "Diameter_mm": 56,
+        "Width_mm": 336,
+        "Weight_kg_m": 300.0
     }
 }

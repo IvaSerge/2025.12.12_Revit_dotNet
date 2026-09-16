@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using ChangeSysPath.CalculationObjects;
@@ -153,8 +154,23 @@ namespace ChangeSysPath.CalculateAll
 
             // Define the settings file path based on the executing assembly's location
             string cableJsonFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            string cableJsomFilePath = Path.Combine(cableJsonFolder, "CableCatalogue.json");
-            Dictionary<string, CableInfo> CableCatalogue = CableInfo.GetCableCatalogue(cableJsomFilePath);
+            string cableJsomFilePathCu = Path.Combine(cableJsonFolder, "CableCatalogue.json");
+            string cableJsomFilePathAl = Path.Combine(cableJsonFolder, "CableCatalogue_AL.json");
+            Dictionary<string, CableInfo> CableCatalogueCu = CableInfo.GetCableCatalogue(cableJsomFilePathCu);
+            Dictionary<string, CableInfo> CableCatalogueAl = CableInfo.GetCableCatalogue(cableJsomFilePathAl);
+
+            // Aluminium cable type names (substring match in Cable Description / wire size line)
+            List<string> aluminiumCableTypes = new List<string>();
+            aluminiumCableTypes.Add("NAYCWY");
+            aluminiumCableTypes.Add("NAYY");
+
+            // Size-key extractors: drop everything before the catalogue size token.
+            // Order matters: "2 runs of 3-#120..." also contains "\d+-#", so runs must be first.
+            //   runs:  "2 runs of 3-#120, 1-#70"
+            //   size:  "3-#16, 1-#16 mm, 1-#16"
+            // Other keys (3x(1x150), LAN, fiber, …) stay as full cableLine.
+            Regex runsSizeRegex = new Regex(@"\d+\s+runs\s+of\s+.+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            Regex plainSizeRegex = new Regex(@"\d+-#.+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
             foreach (long keyId in trayNetManager.TrayElements.Keys)
             {
@@ -174,17 +190,63 @@ namespace ChangeSysPath.CalculateAll
                 if (string.IsNullOrEmpty(wireInfoString)) { continue; }
 
                 // Split the string by \r\n and trim each line (removes leading/trailing whitespace)
-                List<string> cableLines = wireInfoString
-                   .Split(new[] { "\r\n" }, StringSplitOptions.None)
-                   .Select(line => line.Trim())  // Trim each line to remove spaces before and after
-                   .ToList();
+                string[] cableLinesRaw = wireInfoString.Split(new[] { "\r\n" }, StringSplitOptions.None);
+                List<string> cableLines = new List<string>();
+                foreach (string rawLine in cableLinesRaw)
+                {
+                    cableLines.Add(rawLine.Trim());
+                }
 
                 // For every cableString in Multistring list check if this string in CableCatalogue
                 // Get weight from size from Catalogue
                 double areaOccupied = 0;
+
                 foreach (string cableLine in cableLines)
                 {
-                    if (CableCatalogue.TryGetValue(cableLine, out CableInfo cableInfo))
+                    // skip empty cable size
+                    if (string.IsNullOrEmpty(cableLine))
+                    {
+                        continue;
+                    }
+
+                    // Choose catalogue: Al if line contains any aluminium type, otherwise Cu
+                    Dictionary<string, CableInfo> cableCatalogue = CableCatalogueCu;
+                    foreach (string alType in aluminiumCableTypes)
+                    {
+                        if (cableLine.IndexOf(alType, StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            cableCatalogue = CableCatalogueAl;
+                            break;
+                        }
+                    }
+
+                    // Extract size key so it matches catalogue JSON keys.
+                    // Cable Description may be "NAYCWY 3-#16, 1-#16" or "2 runs of 3-#120, 1-#70".
+                    string sizeKey = cableLine.Trim();
+                    Match runsMatch = runsSizeRegex.Match(cableLine);
+                    if (runsMatch.Success)
+                    {
+                        sizeKey = runsMatch.Value.Trim();
+                    }
+                    else
+                    {
+                        Match plainMatch = plainSizeRegex.Match(cableLine);
+                        if (plainMatch.Success)
+                        {
+                            sizeKey = plainMatch.Value.Trim();
+                        }
+                        // else: keep full cableLine (3x(1x150), LAN, fiber, GameChanger, …)
+                    }
+
+                    // Prefer extracted sizeKey; fall back to full line (e.g. "NYY-J 5-#4, 1-#4 mm, 1-#4")
+                    CableInfo cableInfo = null;
+                    bool foundInCatalogue = cableCatalogue.TryGetValue(sizeKey, out cableInfo);
+                    if (!foundInCatalogue && !string.Equals(sizeKey, cableLine, StringComparison.Ordinal))
+                    {
+                        foundInCatalogue = cableCatalogue.TryGetValue(cableLine.Trim(), out cableInfo);
+                    }
+
+                    if (foundInCatalogue)
                     {
                         // Calculate cable tray fill
                         // Rule for preventing cables from getting stuck during installation or routing:
@@ -200,7 +262,7 @@ namespace ChangeSysPath.CalculateAll
                         //   be reused by other cables in the same "layer" or position. It is treated as fully
                         //   occupied to prevent jamming, bending, or installation difficulties, even if
                         //   physically some space might remain unused.
-                        double occupiedByCable = new double();
+                        double occupiedByCable = 0;
                         double cableDiameter = cableInfo.Diameter_mm;
                         double cableWidth = cableInfo.Width_mm;
                         if (cableDiameter < 23.0)
@@ -213,15 +275,9 @@ namespace ChangeSysPath.CalculateAll
                         }
                         areaOccupied += occupiedByCable;
                     }
-
                     else
                     {
-                        // skip empty cable size
-                        if (string.IsNullOrEmpty(cableLine))
-                        {
-                            continue;
-                        }
-                        string errorCableString = $"Cable is not in Cataluge: {cableLine}";
+                        string errorCableString = $"Cable is not in Catalogue: {cableLine}";
                         errorLog.Add(errorCableString);
                         continue;
                     }
