@@ -92,19 +92,62 @@ namespace BoqExport
         }
 
         /// <summary>
+        /// Parameter names used to match BOQ phase. Add names here to extend the search.
+        /// </summary>
+        private static readonly string[] BoqPhaseParamNames =
+        {
+            "BOQ Phase",
+            "TSLA_SCOPE_ID"
+        };
+
+        /// <summary>
+        /// True if any BOQ-phase parameter on the element equals <see cref="BoqPhase"/>.
+        /// </summary>
+        protected static bool MatchesBoqPhase(Element element)
+        {
+            if (element == null) return false;
+
+            foreach (string paramName in BoqPhaseParamNames)
+            {
+                if (GetParamVal(element, paramName)?.ToString() == BoqPhase)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Collects instances in the given categories whose BOQ-phase parameter
+        /// equals <see cref="BoqPhase"/>. Results are unique by element id.
+        /// Missing parameters still throw (same as the collector).
+        /// </summary>
+        protected static Element[] GetElementsByBoqPhase(IEnumerable<string> bicStrings)
+        {
+            var uniqueById = new Dictionary<ElementId, Element>();
+
+            foreach (string paramName in BoqPhaseParamNames)
+            {
+                IList<Element> found = ExtendedCollector.InstByMulticategoryParamValue(
+                    Doc,
+                    bicStrings,
+                    paramName,
+                    BoqPhase);
+
+                foreach (Element el in found)
+                {
+                    uniqueById.TryAdd(el.Id, el);
+                }
+            }
+
+            return uniqueById.Values.ToArray();
+        }
+
+        /// <summary>
         /// Retrieves Revit objects for the group.
         /// </summary>
         protected virtual Element[] _GetRevObjects()
         {
-            string bicString = this.BicString;
-            string[] bicList = new[] { bicString };
-            Element[] elementsList = ExtendedCollector.InstByMulticategoryParamValue(
-                RvtObjGroup.Doc,
-                bicList,
-                "BOQ Phase",
-                RvtObjGroup.BoqPhase).ToArray();
-
-            return elementsList;
+            return GetElementsByBoqPhase(new[] { BicString });
         }
 
         /// <summary>

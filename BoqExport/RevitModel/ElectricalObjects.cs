@@ -2,7 +2,6 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using static ElementGetter.Parameters;
-using static ElementGetter.ExtendedCollector;
 
 namespace BoqExport
 {
@@ -47,13 +46,8 @@ namespace BoqExport
         private List<List<string>> AddAdditionalDataDevices(List<List<string>> rvtParameterValues)
         {
             var additionalElems = new List<List<string>>();
-            // Get data circuits with BOQ Phase matching BoqPhase
-            Element[] allCircuits = InstByMulticategoryParamValue(
-                RvtObjGroup.Doc,
-                new[] { "OST_ElectricalCircuit" },
-                "BOQ Phase",
-                RvtObjGroup.BoqPhase
-                ).ToArray();
+            // Get data circuits matching BOQ phase parameters
+            Element[] allCircuits = GetElementsByBoqPhase(new[] { "OST_ElectricalCircuit" });
 
             if (allCircuits != null)
             {
@@ -132,7 +126,7 @@ namespace BoqExport
                                 if (circuits != null)
                                 {
                                     var filteredCircuits = circuits
-                                        .Where(c => GetParamVal(c, "BOQ Phase")?.ToString() == RvtObjGroup.BoqPhase)
+                                        .Where(MatchesBoqPhase)
                                         .ToList();
                                     int circuitsCount = filteredCircuits.Count;
                                     int multiplyCount = circuitsCount - 1;
