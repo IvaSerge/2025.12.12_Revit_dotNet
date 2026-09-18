@@ -19,6 +19,7 @@ copy "%ProjectDir%\*.addin" "%AddinFolder%"
 echo Copying "%ProjectDir%\bin\Debug\net8.0-windows\*.dll" to "%DLLFolder%"
 copy "%ProjectDir%\bin\Debug\net8.0-windows\*.dll" "%DLLFolder%"
 copy "%ProjectDir%\boq_template.xlsx" "%DLLFolder%"
+copy "%ProjectDir%\README.md" "%DLLFolder%"
 
 echo Done.
 endlocal
