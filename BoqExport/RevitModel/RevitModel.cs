@@ -81,6 +81,11 @@ namespace BoqExport
             List<List<string>> ConduitFittingsList = ConduitFittings.GetBoq();
             if (ConduitFittingsList != null) { GlobalBoq.AddRange(ConduitFittingsList); };
 
+            // Additional equipmend and works
+            AdditionalElements AdditionalElements = new AdditionalElements ();
+            List<List<string>> AdditionalElementsList = AdditionalElements.GetBoq();
+            if (AdditionalElementsList != null) { GlobalBoq.AddRange(AdditionalElementsList); };
+
             // Cable BOQ
             RevitCircuits Circuits = new RevitCircuits();
             List<List<string>> CableBoq = Circuits.GetBoq();

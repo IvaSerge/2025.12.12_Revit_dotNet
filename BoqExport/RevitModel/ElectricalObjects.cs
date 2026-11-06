@@ -163,7 +163,7 @@ namespace BoqExport
             var footer = new List<string> { "", "", "", "", "" };
 
             var sortedList = notSortedList
-                .OrderBy(row => row[0]) // By cicruit type
+                .OrderBy(row => row[0]) // By description
                 .GroupBy(row => (row[0], row[1]))
                 .Select
                 (
