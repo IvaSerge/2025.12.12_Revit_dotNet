@@ -110,30 +110,31 @@ namespace ChangeSysPath.CalculationObjects
         public static XYZ[] GetLocationPoint(Element elem)
         {
             ElementId traysCategory = new ElementId(BuiltInCategory.OST_CableTray);
-            ElementId fittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
+            ElementId conduitCategory = new ElementId(BuiltInCategory.OST_Conduit);
+            ElementId trayFittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
+            ElementId conduitFittingCategory = new ElementId(BuiltInCategory.OST_ConduitFitting);
 
-            if (elem.Category.Id == traysCategory)
+            if (elem.Category.Id == traysCategory || elem.Category.Id == conduitCategory)
             {
-                // Get location ponts based on connector Origin
-                var trayLocationOrigins = new List<XYZ>();
-                CableTray cabTray = (CableTray)elem;
-                ConnectorSet connectorsTray = cabTray.ConnectorManager.Connectors;
-                //if (connectorsTray.Size > 2)
-                //{
-                //    throw new Exception($"Tray has more than 2 connectors. TrayID: {cabTray.Id.ToString()}");
-                //}
-
-                foreach (Connector connector in connectorsTray)
+                // CableTray and Conduit both inherit MEPCurve, which owns ConnectorManager.
+                if (elem is MEPCurve mepCurve)
                 {
-                    trayLocationOrigins.Add(connector.Origin);
+                    var locationOrigins = new List<XYZ>();
+                    foreach (Connector connector in mepCurve.ConnectorManager.Connectors)
+                    {
+                        locationOrigins.Add(connector.Origin);
+                    }
+
+                    return locationOrigins.ToArray();
                 }
 
-                XYZ startPnt = trayLocationOrigins[0];
-                XYZ endPnt = trayLocationOrigins[1];
-                return trayLocationOrigins.ToArray();
+                return null;
             }
 
-            else if (elem.Category.Id == fittingCategory && elem.Location is LocationPoint locPoint)
+            // && binds tighter than ||, so the pattern variable must be outside the OR.
+            // Otherwise a tray fitting enters the branch with locPoint still unassigned.
+            else if ((elem.Category.Id == trayFittingCategory || elem.Category.Id == conduitFittingCategory)
+                && elem.Location is LocationPoint locPoint)
             {
                 return new XYZ[] { locPoint.Point };
             }
@@ -161,7 +162,12 @@ namespace ChangeSysPath.CalculationObjects
 
             /// Get Revit objects
             List<Element> traysFittingsByName = new List<Element>();
-            List<string> categoriesToSearch = new List<string> { "OST_CableTray", "OST_CableTrayFitting" };
+            List<string> categoriesToSearch = new List<string> { 
+                "OST_CableTray",
+                "OST_CableTrayFitting",
+                "OST_Conduit",
+                "OST_ConduitFitting"
+            };
             traysFittingsByName = ElementGetter.ExtendedCollector.InstByMulticategoryParamValue(
                 doc, categoriesToSearch,
                 "Cable Tray ID", netName)
@@ -264,9 +270,10 @@ namespace ChangeSysPath.CalculationObjects
             {
                 connectorManager = fi.MEPModel.ConnectorManager;
             }
-            else if (rvtElement is Autodesk.Revit.DB.Electrical.CableTray tr)
+            else if (rvtElement is MEPCurve mepCurve)
             {
-                connectorManager = tr.ConnectorManager;
+                // Covers both CableTray and Conduit. Conduit is not a CableTray.
+                connectorManager = mepCurve.ConnectorManager;
             }
             else
             {
