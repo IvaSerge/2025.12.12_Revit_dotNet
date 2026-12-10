@@ -68,7 +68,7 @@ namespace BoqExport
                     // Try to get Element parameters
                     try
                     {
-                    paramStrValue = GetParamVal(workingElement, bipName)?.ToString();
+                        paramStrValue = GetParamVal(workingElement, bipName)?.ToString();
                     }
                     catch
                     {
@@ -76,15 +76,25 @@ namespace BoqExport
                     }
                     if (string.IsNullOrEmpty(paramStrValue))
                     {
-                        // Try to get parameter from Symbol
-                        ElementId famTypeId = workingElement.GetTypeId();
-                        Element famType = RvtObjGroup.Doc.GetElement(famTypeId);
-                        paramStrValue = GetParamVal(famType, bipName)?.ToString() ?? "";
+                        // Try to get parameter from Symbol. Missing parameter stays "".
+                        try
+                        {
+                            ElementId famTypeId = workingElement.GetTypeId();
+                            Element famType = RvtObjGroup.Doc.GetElement(famTypeId);
+                            paramStrValue = GetParamVal(famType, bipName)?.ToString() ?? "";
+                        }
+                        catch
+                        {
+                            paramStrValue = string.Empty;
+                        }
                     }
 
-                    // Stop script run if Description is empty
+                    // Key is the Excel name. Value is the Revit parameter name.
+                    // Throw only for Description; other empty fields stay "".
+                    if (string.IsNullOrEmpty(paramStrValue) && paramName.Key?.ToString() == "Description")
+                        throw new Exception($"Element has no Description. Check: {workingElement.Id}.");
 
-                    objParams.Add(paramStrValue);
+                    objParams.Add(paramStrValue ?? "");
                 }
                 outlist.Add(objParams);
             }

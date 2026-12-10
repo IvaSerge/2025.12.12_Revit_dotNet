@@ -29,7 +29,7 @@ namespace BoqExport
         }
 
         /// <summary>
-        /// In this case no sorting needed. Means that count is provided inside the family directly
+        /// Sort by description. Count is taken from the family, not calculated from row count.
         /// </summary>
         protected override List<List<string>> _GetGroupedList(List<List<string>> notSortedList)
         {
@@ -40,10 +40,17 @@ namespace BoqExport
             var headerList = new List<string> { "Description", "Count", "Product reference", "Change Number", "Comments" };
             var footer = new List<string> { "", "", "", "", "" };
 
-            foreach (List<string> row in notSortedList)
-                row.AddRange(new[] { changeNumber, "" });
-
-            var sortedList = notSortedList;
+            var sortedList = notSortedList
+                .OrderBy(row => row[0]) // By description
+                .Select(row => new List<string>
+                {
+                    row[0],       // Description
+                    row[1],       // Count from the family
+                    row[2],       // Product reference
+                    changeNumber,
+                    ""
+                })
+                .ToList();
 
             outlist.Add(headerCat);
             outlist.Add(headerList);
