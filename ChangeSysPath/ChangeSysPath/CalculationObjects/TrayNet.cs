@@ -11,6 +11,41 @@ namespace ChangeSysPath.CalculationObjects
     /// </summary>
     internal class TrayNet
     {
+        /// <summary>
+        /// Role of a category inside a net.
+        /// CurveBasedObjects are linear MEP curves (two connector origins).
+        /// Fittings are point objects (LocationPoint).
+        /// </summary>
+        internal enum NetObjectKind
+        {
+            CurveBasedObjects,
+            Fittings
+        }
+
+        /// <summary>
+        /// Categories that belong to a net.
+        /// To support pipes, ducts or their fittings, add the BuiltInCategory to the matching list.
+        /// Search, point extraction and link filtering read this dictionary and do not name categories themselves.
+        /// </summary>
+        internal static readonly Dictionary<NetObjectKind, List<BuiltInCategory>> NetCategories =
+            new Dictionary<NetObjectKind, List<BuiltInCategory>>
+            {
+                {
+                    NetObjectKind.CurveBasedObjects, new List<BuiltInCategory>
+                    {
+                        BuiltInCategory.OST_CableTray,
+                        BuiltInCategory.OST_Conduit,
+                    }
+                },
+                {
+                    NetObjectKind.Fittings, new List<BuiltInCategory>
+                    {
+                        BuiltInCategory.OST_CableTrayFitting,
+                        BuiltInCategory.OST_ConduitFitting,
+                    }
+                },
+            };
+
         private Document doc { get; }
         private ElementId traysCategory { get; }
         private ElementId fittingCategory { get; }
@@ -101,22 +136,16 @@ namespace ChangeSysPath.CalculationObjects
         }
 
         /// <summary>
-        /// Extracts the location point of an element based on its category.
+        /// Extracts the location points of an element based on its role in <see cref="NetCategories"/>.
+        /// Curve-based objects return connector origins. Fittings return the insertion point.
         /// </summary>
         /// <param name="elem">The element to get the location point for.</param>
-        /// <param name="traysCategory">The ElementId for OST_CableTray.</param>
-        /// <param name="fittingCategory">The ElementId for OST_CableTrayFitting.</param>
-        /// <returns>The XYZ location point, or null if not determinable.</returns>
+        /// <returns>The XYZ location points, or null if the category is not in the dictionary.</returns>
         public static XYZ[] GetLocationPoint(Element elem)
         {
-            ElementId traysCategory = new ElementId(BuiltInCategory.OST_CableTray);
-            ElementId conduitCategory = new ElementId(BuiltInCategory.OST_Conduit);
-            ElementId trayFittingCategory = new ElementId(BuiltInCategory.OST_CableTrayFitting);
-            ElementId conduitFittingCategory = new ElementId(BuiltInCategory.OST_ConduitFitting);
-
-            if (elem.Category.Id == traysCategory || elem.Category.Id == conduitCategory)
+            if (IsKind(elem, NetObjectKind.CurveBasedObjects))
             {
-                // CableTray and Conduit both inherit MEPCurve, which owns ConnectorManager.
+                // CableTray, Conduit, Pipe and Duct all inherit MEPCurve, which owns ConnectorManager.
                 if (elem is MEPCurve mepCurve)
                 {
                     var locationOrigins = new List<XYZ>();
@@ -131,14 +160,68 @@ namespace ChangeSysPath.CalculationObjects
                 return null;
             }
 
-            // && binds tighter than ||, so the pattern variable must be outside the OR.
-            // Otherwise a tray fitting enters the branch with locPoint still unassigned.
-            else if ((elem.Category.Id == trayFittingCategory || elem.Category.Id == conduitFittingCategory)
-                && elem.Location is LocationPoint locPoint)
+            if (IsKind(elem, NetObjectKind.Fittings) && elem.Location is LocationPoint locPoint)
             {
                 return new XYZ[] { locPoint.Point };
             }
+
             return null;
+        }
+
+        /// <summary>
+        /// BIC names of every category in <see cref="NetCategories"/>, for the multicategory collector.
+        /// </summary>
+        private static List<string> GetNetCategoryNames()
+        {
+            return NetCategories.Values
+                .SelectMany(categories => categories)
+                .Select(bic => bic.ToString())
+                .ToList();
+        }
+
+        private static bool IsKind(Element elem, NetObjectKind kind)
+        {
+            if (elem?.Category == null || !NetCategories.ContainsKey(kind))
+            {
+                return false;
+            }
+
+            ElementId categoryId = elem.Category.Id;
+            foreach (BuiltInCategory bic in NetCategories[kind])
+            {
+                if (categoryId == new ElementId(bic))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsKnownNetCategory(Element elem)
+        {
+            return IsKind(elem, NetObjectKind.CurveBasedObjects) || IsKind(elem, NetObjectKind.Fittings);
+        }
+
+        /// <summary>
+        /// Stops the script when an element outside <see cref="NetCategories"/> is found.
+        /// </summary>
+        internal static void EnsureSupportedCategory(Element elem, Element connectedTo = null)
+        {
+            if (IsKnownNetCategory(elem))
+            {
+                return;
+            }
+
+            string name = elem?.Name ?? "(no name)";
+            string id = elem?.Id?.ToString() ?? "(no Id)";
+            string categoryName = elem?.Category?.Name ?? "(no category)";
+            string connected = connectedTo == null
+                ? ""
+                : $" Connected to element \"{connectedTo.Name}\" (Id {connectedTo.Id}).";
+
+            throw new UnsupportedCategoryException(
+                $"Element \"{name}\" (Id {id}). Category \"{categoryName}\" is not supported.{connected}");
         }
 
         /// <summary>
@@ -160,14 +243,9 @@ namespace ChangeSysPath.CalculationObjects
             string netName = this.NetName;
             List<Tuple<string, string>> netLinks = new List<Tuple<string, string>>();
 
-            /// Get Revit objects
+            /// Get Revit objects. Categories come from NetCategories, not from a hardcoded list.
             List<Element> traysFittingsByName = new List<Element>();
-            List<string> categoriesToSearch = new List<string> { 
-                "OST_CableTray",
-                "OST_CableTrayFitting",
-                "OST_Conduit",
-                "OST_ConduitFitting"
-            };
+            List<string> categoriesToSearch = GetNetCategoryNames();
             traysFittingsByName = ElementGetter.ExtendedCollector.InstByMulticategoryParamValue(
                 doc, categoriesToSearch,
                 "Cable Tray ID", netName)
@@ -254,7 +332,7 @@ namespace ChangeSysPath.CalculationObjects
 
         /// <summary>
         /// Retrieves a list of elements (cable trays or fittings) connected to the given element via connectors.
-        /// Supports elements in categories OST_CableTray and OST_CableTrayFitting.
+        /// Follows connectors of categories listed in NetCategories. An unknown neighbor stops the script.
         /// </summary>
         /// <param name="rvtElement">The Revit Element (cable tray or fitting) to find connected elements for.</param>
         /// <returns>A List<Element> containing all elements connected to the input element. Returns an empty list if no connections are found or if the element is of an unsupported category.</returns>
@@ -287,12 +365,26 @@ namespace ChangeSysPath.CalculationObjects
 
                 foreach (Connector neibhourConnector in neibhourConnectors)
                 {
-                    allTrayLinks.Add(neibhourConnector.Owner);
+                    Element owner = neibhourConnector.Owner;
+                    // A neighbor outside the dictionary is a wrong element hanging on the net. Stop.
+                    EnsureSupportedCategory(owner, rvtElement);
+                    allTrayLinks.Add(owner);
                 }
             }
 
             if (allTrayLinks.Count == 0) { return null; }
             else { return allTrayLinks; }
+        }
+    }
+
+    /// <summary>
+    /// An element or category outside <see cref="TrayNet.NetCategories"/> was found.
+    /// Callers must not swallow this: the script has to stop and show the message.
+    /// </summary>
+    internal class UnsupportedCategoryException : InvalidOperationException
+    {
+        public UnsupportedCategoryException(string message) : base(message)
+        {
         }
     }
 }

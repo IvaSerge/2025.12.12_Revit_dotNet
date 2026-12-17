@@ -74,6 +74,11 @@ namespace ChangeSysPath.CalculateAll
                     }
                 }
 
+                catch (UnsupportedCategoryException)
+                {
+                    // Wrong category must stop the script and be shown to the user, not written to the log.
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     TrayNet emptyTrayNet = new TrayNet(cableTrayNetString);

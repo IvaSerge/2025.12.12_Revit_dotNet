@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
+using ChangeSysPath.CalculationObjects;
 using ElementGetter;
 using System.Windows.Controls;
 
@@ -75,15 +76,33 @@ namespace ChangeSysPath.Revit
 
         public static FilteredElementCollector GetAllTraysCollector(Document doc)
         {
+            // Same dictionary as TrayNet. Add a category there; this collector picks it up.
             List<ElementId> catIds = new List<ElementId>();
-            ElementId trayCategoryId = ExtendedCollector.GetCategoryByBicName(doc, "OST_CableTray").Id;
-            ElementId fittingCategoryId = ExtendedCollector.GetCategoryByBicName(doc, "OST_CableTrayFitting").Id;
-            catIds.Add(trayCategoryId);
-            catIds.Add(fittingCategoryId);
+            foreach (List<BuiltInCategory> categories in TrayNet.NetCategories.Values)
+            {
+                foreach (BuiltInCategory bic in categories)
+                {
+                    Category category = ExtendedCollector.GetCategoryByBicName(doc, bic.ToString());
+                    if (category == null)
+                    {
+                        throw new UnsupportedCategoryException(
+                            $"Category \"{bic}\" is missing in the document. Category is not supported.");
+                    }
+                    catIds.Add(category.Id);
+                }
+            }
+
             ElementMulticategoryFilter multiCatFilter = new ElementMulticategoryFilter(catIds);
             FilteredElementCollector collector = new FilteredElementCollector(doc)
                 .WherePasses(multiCatFilter)
                 .WhereElementIsNotElementType();
+
+            // The filter should already exclude other categories. If one still gets in, stop.
+            foreach (Element elem in collector)
+            {
+                TrayNet.EnsureSupportedCategory(elem);
+            }
+
             return collector;
         }
 

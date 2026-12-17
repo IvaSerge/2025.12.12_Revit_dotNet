@@ -177,12 +177,10 @@ namespace ChangeSysPath.CalculateAll
                 long trayRunElementID = keyId;
                 TrayRunElement trayRunElement = trayNetManager.TrayElements[keyId];
                 Element rvtElement = trayRunElement.TrayElement;
-                // Check if it is Tray category. Skip fittings.
-                if (rvtElement.Category.Id != trayNetManager.TraysCategoryId) { continue; }
-                CableTray cableTray = rvtElement as CableTray;
-                double trayHeight = ElementGetter.Parameters.GetMmByFt(cableTray.Height);
-                double trayWidth = ElementGetter.Parameters.GetMmByFt(cableTray.Width);
-                double areaTray = trayHeight * trayWidth;
+                // Fittings have no run cross-section. Curve elements are round or rectangular.
+                if (IsNetFitting(rvtElement)) { continue; }
+                CrossSection section = GetCrossSection(rvtElement);
+                double areaTray = section.AreaMm2;
 
                 // Check if tray element has WireInfo. Skip if it is empty
                 trayRunElement.ParametersToSet.TryGetValue("wire size", out (string, string) wireInfo);
@@ -265,13 +263,19 @@ namespace ChangeSysPath.CalculateAll
                         double occupiedByCable = 0;
                         double cableDiameter = cableInfo.Diameter_mm;
                         double cableWidth = cableInfo.Width_mm;
-                        if (cableDiameter < 23.0)
+                        if (section.IsRound)
+                        {
+                            // Round container: cable area is a circle. The tray height rule does not apply.
+                            double cableSize = Math.Max(cableDiameter, cableWidth);
+                            occupiedByCable = Math.PI * cableSize * cableSize / 4.0;
+                        }
+                        else if (cableDiameter < 23.0)
                         {
                             occupiedByCable = cableWidth * cableDiameter;
                         }
                         else
                         {
-                            occupiedByCable = cableWidth * trayHeight;
+                            occupiedByCable = cableWidth * section.HeightMm;
                         }
                         areaOccupied += occupiedByCable;
                     }
@@ -298,6 +302,155 @@ namespace ChangeSysPath.CalculateAll
             }
 
             return errorLog;
+        }
+
+        private readonly struct CrossSection
+        {
+            public bool IsRound { get; }
+            public double AreaMm2 { get; }
+            public double HeightMm { get; }
+
+            public CrossSection(bool isRound, double areaMm2, double heightMm)
+            {
+                IsRound = isRound;
+                AreaMm2 = areaMm2;
+                HeightMm = heightMm;
+            }
+        }
+
+        // Nominal diameter built-ins. A category has only one of these.
+        private static readonly BuiltInParameter[] DiameterParameters = new[]
+        {
+            BuiltInParameter.RBS_CONDUIT_DIAMETER_PARAM,
+            BuiltInParameter.RBS_PIPE_DIAMETER_PARAM,
+            BuiltInParameter.RBS_CURVE_DIAMETER_PARAM,
+        };
+
+        // Rectangular pairs. Cable tray and duct do not share the same parameters.
+        private static readonly (BuiltInParameter Width, BuiltInParameter Height)[] RectangularParameters = new[]
+        {
+            (BuiltInParameter.RBS_CABLETRAY_WIDTH_PARAM, BuiltInParameter.RBS_CABLETRAY_HEIGHT_PARAM),
+            (BuiltInParameter.RBS_CURVE_WIDTH_PARAM, BuiltInParameter.RBS_CURVE_HEIGHT_PARAM),
+        };
+
+        /// <summary>
+        /// Container area in mm².
+        /// Round if a positive Diameter built-in exists.
+        /// Rectangular if Width and Height exist.
+        /// Unusual shapes are rejected before Width x Height, because an oval duct also has those parameters.
+        /// </summary>
+        private static CrossSection GetCrossSection(Element elem)
+        {
+            if (TryGetDiameterMm(elem, out double diameterMm))
+            {
+                double area = Math.PI * diameterMm * diameterMm / 4.0;
+                return new CrossSection(true, area, 0);
+            }
+
+            // Extension point for oval and other non-circular, non-rectangular sections.
+            // Oval area, when needed: PI * (width / 2) * (height / 2).
+            if (IsUnusualCrossSection(elem))
+            {
+                throw new InvalidOperationException(
+                    $"Element \"{elem.Name}\" (Id {elem.Id}). Unusual cross-section is not supported.");
+            }
+
+            if (TryGetWidthHeightMm(elem, out double widthMm, out double heightMm))
+            {
+                return new CrossSection(false, widthMm * heightMm, heightMm);
+            }
+
+            throw new InvalidOperationException(
+                $"Element \"{elem.Name}\" (Id {elem.Id}). Neither Diameter nor Width x Height was found.");
+        }
+
+        private static bool TryGetDiameterMm(Element elem, out double diameterMm)
+        {
+            foreach (BuiltInParameter bip in DiameterParameters)
+            {
+                if (TryGetLengthMm(elem, bip, out diameterMm))
+                {
+                    return true;
+                }
+            }
+
+            diameterMm = 0;
+            return false;
+        }
+
+        private static bool TryGetWidthHeightMm(Element elem, out double widthMm, out double heightMm)
+        {
+            foreach ((BuiltInParameter widthBip, BuiltInParameter heightBip) in RectangularParameters)
+            {
+                if (TryGetLengthMm(elem, widthBip, out widthMm) && TryGetLengthMm(elem, heightBip, out heightMm))
+                {
+                    return true;
+                }
+            }
+
+            widthMm = 0;
+            heightMm = 0;
+            return false;
+        }
+
+        private static bool TryGetLengthMm(Element elem, BuiltInParameter bip, out double mm)
+        {
+            mm = 0;
+            Parameter parameter = elem.get_Parameter(bip);
+            if (parameter == null || !parameter.HasValue || parameter.StorageType != StorageType.Double)
+            {
+                return false;
+            }
+
+            mm = ElementGetter.Parameters.GetMmByFt(parameter.AsDouble());
+            return mm > 0.01;
+        }
+
+        /// <summary>
+        /// True for shapes that are neither a circle nor a rectangle.
+        /// Oval duct is detected by connector shape. Replace the caller throw with an area formula to support it.
+        /// </summary>
+        private static bool IsUnusualCrossSection(Element elem)
+        {
+            ConnectorManager connectorManager = null;
+            if (elem is MEPCurve mepCurve)
+            {
+                connectorManager = mepCurve.ConnectorManager;
+            }
+
+            if (connectorManager == null)
+            {
+                return false;
+            }
+
+            foreach (Connector connector in connectorManager.Connectors)
+            {
+                if (connector.Shape == ConnectorProfileType.Oval)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsNetFitting(Element elem)
+        {
+            if (elem?.Category == null)
+            {
+                return false;
+            }
+
+            ElementId categoryId = elem.Category.Id;
+            foreach (BuiltInCategory bic in TrayNet.NetCategories[TrayNet.NetObjectKind.Fittings])
+            {
+                if (categoryId == new ElementId(bic))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static (string, string) GetWireTypeBySystem(ElectricalSystem electricalSystem)
