@@ -5,7 +5,6 @@ using ChangeSysPath.ViewModel;
 using ChangeSysPathWindow;
 using ChangeSysPath.CalculationObjects;
 using ChangeSysPath.CalculateAll;
-using ImportedElementGetter = ElementGetter;
 
 namespace ChangeSysPath.Revit
 {
@@ -85,7 +84,6 @@ namespace ChangeSysPath.Revit
 
             foreach (ElectricalSystem elecSystem in elecSystemsList)
             {
-                string wireSize = ImportedElementGetter.Parameters.GetParamVal(elecSystem, "Cable Description");
                 ElSys elSysObject = new ElSys(elecSystem);
                 elSysObject.GetSortedElements();
                 if (elSysObject.NetNamesList == null) { continue; }

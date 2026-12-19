@@ -1,6 +1,6 @@
-﻿using System.IO;
+﻿using ChangeSysPath;
+using System.IO;
 using System.Reflection;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
@@ -54,63 +54,26 @@ namespace ChangeSysPath.CalculateAll
 
         private static void GetTrayParameters(TrayNetManager trayNetManager)
         {
-            // Define the settings file path based on the executing assembly's location
-            string SettingsFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            string SettingsFilePath = Path.Combine(SettingsFolder, "ParametersToSet.json");
+            string[] keys =
+            {
+                ParameterSettings.CableTrayFill,
+                ParameterSettings.CableTrayWeight,
+                ParameterSettings.WireSize,
+                ParameterSettings.WireInfo
+            };
 
-            // Step 1: Read JSON file as string
-            if (!File.Exists(SettingsFilePath))
+            foreach (long keyTrayRun in trayNetManager.TrayElements.Keys)
             {
-                string errorString = $"Error: File '{SettingsFilePath}' not found.";
-                throw new IOException(errorString);
-            }
-            string jsonContent;
-            try
-            {
-                jsonContent = File.ReadAllText(SettingsFilePath);
-            }
-            catch (IOException ex)
-            {
-                throw new IOException($"Error reading file '{SettingsFilePath}': {ex.Message}", ex);
-            }
-
-            // Step 2: Deserialize to Dictionary<string, string>
-            Dictionary<string, string> jsonParams = JsonSerializer.Deserialize<Dictionary<string, string>>(jsonContent);
-            if (SettingsFilePath == null)
-            {
-                string errorString = "Error: Invalid JSON or empty file.";
-                throw new IOException(errorString);
-            }
-
-            // Step 4. Set empty parameters
-            string paramNeeded;
-            string revitName;
-            try
-            {
-                foreach (long keyTrayRun in trayNetManager.TrayElements.Keys)
+                foreach (string key in keys)
                 {
-                    // Fill
-                    paramNeeded = "cable tray fill";
-                    if (trayNetManager.TrayElements[keyTrayRun].ParametersToSet.ContainsKey(paramNeeded)) { continue; }
-                    revitName = jsonParams[paramNeeded];
-                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
-                    // Weight
-                    paramNeeded = "cable tray weight";
-                    revitName = jsonParams[paramNeeded];
-                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
-                    // Wire size
-                    paramNeeded = "wire size";
-                    revitName = jsonParams[paramNeeded];
-                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
-                    // Wire info
-                    paramNeeded = "wire info";
-                    revitName = jsonParams[paramNeeded];
-                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(paramNeeded, (revitName, ""));
+                    if (trayNetManager.TrayElements[keyTrayRun].ParametersToSet.ContainsKey(key))
+                    {
+                        continue;
+                    }
+
+                    string revitName = ParameterSettings.Name(key);
+                    trayNetManager.TrayElements[keyTrayRun].ParametersToSet.Add(key, (revitName, ""));
                 }
-            }
-            catch (Exception ex)
-            {
-                throw new IOException($"ParameteresToSet.josn is of wrong format: {ex.Message}", ex);
             }
         }
 
@@ -459,7 +422,7 @@ namespace ChangeSysPath.CalculateAll
             // First try to get Cable Description.
             // If Cable Description is empty, take WireSizeString
             string wireSizeValue = "";
-            string wireSize = ElementGetter.Parameters.GetParamVal(electricalSystem, "Cable Description");
+            string wireSize = ElementGetter.Parameters.GetParamVal(electricalSystem, ParameterSettings.Name(ParameterSettings.CableDescription));
             if (string.IsNullOrEmpty(wireSize) && electricalSystem.SystemType == ElectricalSystemType.PowerCircuit)
             {
                 wireSize = electricalSystem.WireSizeString;

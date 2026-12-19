@@ -1,4 +1,5 @@
-﻿using Autodesk.Revit.DB;
+﻿using ChangeSysPath;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using System.Reflection.Metadata.Ecma335;
 
@@ -157,7 +158,7 @@ namespace ChangeSysPath.CalculationObjects
         {
             List<string> splitedTrayIds = new List<string>();
             ElectricalSystem elSys = this.RvtElSys;
-            string trayIdsString = ElementGetter.Parameters.GetParamVal(elSys, "Cable Tray ID");
+            string trayIdsString = ElementGetter.Parameters.GetParamVal(elSys, ParameterSettings.Name(ParameterSettings.NetId));
 
             if (!string.IsNullOrEmpty(trayIdsString))
             {

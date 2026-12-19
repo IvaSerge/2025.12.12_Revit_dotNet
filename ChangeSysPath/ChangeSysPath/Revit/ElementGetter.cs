@@ -1,4 +1,5 @@
-﻿using Autodesk.Revit.DB;
+﻿using ChangeSysPath;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using ChangeSysPath.CalculationObjects;
 using ElementGetter;
@@ -56,16 +57,17 @@ namespace ChangeSysPath.Revit
                 }
 
                 // Step 5: Filter circuits based on conditions
+                string disableName = ParameterSettings.Name(ParameterSettings.DisablePathChange);
                 try {
                     elecSystemsList = circuits.Where(x =>
                     x.BaseEquipment != null &&
                     x.CircuitType == CircuitType.Circuit &&
-                    x.LookupParameter("Disable_change_ of_ path").AsInteger() != 1
+                    x.LookupParameter(disableName).AsInteger() != 1
                 ).ToList();
                 }
                 catch
                 { 
-                    throw new InvalidOperationException($"Parameter \"Disable_change_ of _path\" not found in model.");
+                    throw new InvalidOperationException($"Parameter \"{disableName}\" not found in model.");
                 }
 
             }

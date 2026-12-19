@@ -1,4 +1,5 @@
-﻿using Autodesk.Revit.DB;
+﻿using ChangeSysPath;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using ChangeSysPath.CalculationObjects;
 using System.IO;
@@ -35,7 +36,7 @@ namespace ChangeSysPath.CalculateAll
             // Foreach tray read parameter "Cable Tray ID"
             foreach (Element elem in collector)
             {
-                string cableTrayNetString = ElementGetter.Parameters.GetParamVal(elem, "Cable Tray ID");
+                string cableTrayNetString = ElementGetter.Parameters.GetParamVal(elem, ParameterSettings.Name(ParameterSettings.NetId));
                 bool hasId = long.TryParse(cableTrayNetString, out var elementId);
                 TrayRunElement trayElement = new TrayRunElement(elem);
                 if(trayNetManager.TrayElements.ContainsKey(elem.Id.Value))
@@ -103,7 +104,13 @@ namespace ChangeSysPath.CalculateAll
 
                 ElectricalSystem electricalSystem = elem as ElectricalSystem;
                 ElSys newElSys = null;
-                bool skip = electricalSystem.LookupParameter("Disable_change_ of_ path").AsInteger() == 1;
+                string disableName = ParameterSettings.Name(ParameterSettings.DisablePathChange);
+                Parameter disableParam = electricalSystem.LookupParameter(disableName);
+                if (disableParam == null)
+                {
+                    throw new InvalidOperationException($"Parameter \"{disableName}\" not found in model.");
+                }
+                bool skip = disableParam.AsInteger() == 1;
 
                 // Skip disabled circuits
                 if (skip) { continue; }

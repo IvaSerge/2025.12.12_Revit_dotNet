@@ -1,4 +1,5 @@
-﻿using Autodesk.Revit.DB;
+﻿using ChangeSysPath;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Electrical;
 using ElementGetter;
 
@@ -248,7 +249,7 @@ namespace ChangeSysPath.CalculationObjects
             List<string> categoriesToSearch = GetNetCategoryNames();
             traysFittingsByName = ElementGetter.ExtendedCollector.InstByMulticategoryParamValue(
                 doc, categoriesToSearch,
-                "Cable Tray ID", netName)
+                ParameterSettings.Name(ParameterSettings.NetId), netName)
                 .ToList();
 
             if (traysFittingsByName.Count == 0)
@@ -296,11 +297,12 @@ namespace ChangeSysPath.CalculationObjects
                         if (rvtTrayLink.Id == checkingId) { continue; }
 
                         /// Check if rvtTrayLink has correct "Cable ray Id" parameter value
-                        string trayNameParam = Parameters.GetParamVal(rvtTrayLink, "Cable Tray ID");
+                        string netIdName = ParameterSettings.Name(ParameterSettings.NetId);
+                        string trayNameParam = Parameters.GetParamVal(rvtTrayLink, netIdName);
                         if (trayNameParam == null || trayNameParam != netName)
                         {
                             throw new Exception(
-                                $"Element do not has correct \"Cable Tray ID\". Check: {netName}, ElemetId: {rvtTrayLink.Id.ToString()}");
+                                $"Element do not has correct \"{netIdName}\". Check: {netName}, ElemetId: {rvtTrayLink.Id.ToString()}");
                         }
 
                         elementsToCheck.Enqueue(rvtTrayLink);
