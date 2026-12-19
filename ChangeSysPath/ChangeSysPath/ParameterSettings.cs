@@ -22,22 +22,11 @@ namespace ChangeSysPath
 
         private static Dictionary<string, string> _settings;
 
-        public static string Name(string key)
-        {
-            Dictionary<string, string> settings = Settings();
-            if (settings.TryGetValue(key, out string revitName) && !string.IsNullOrWhiteSpace(revitName))
-            {
-                return revitName;
-            }
-
-            throw new IOException($"ParametersToSet.json is missing \"{key}\".");
-        }
-
-        private static Dictionary<string, string> Settings()
+        public static void Load()
         {
             if (_settings != null)
             {
-                return _settings;
+                return;
             }
 
             string folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
@@ -55,7 +44,21 @@ namespace ChangeSysPath
             }
 
             _settings = loaded;
-            return _settings;
+        }
+
+        public static string Name(string key)
+        {
+            if (_settings == null)
+            {
+                throw new IOException("ParametersToSet.json was not loaded.");
+            }
+
+            if (_settings.TryGetValue(key, out string revitName) && !string.IsNullOrWhiteSpace(revitName))
+            {
+                return revitName;
+            }
+
+            throw new IOException($"ParametersToSet.json is missing \"{key}\".");
         }
     }
 }

@@ -31,6 +31,7 @@ namespace ChangeSysPath
         {
             try
             {
+                ParameterSettings.Load();
                 Document doc = commandData.Application.ActiveUIDocument.Document;
                 TrayNetManager netManagerSingletone = new TrayNetManager();
                 netManagerSingletone.Doc = doc;
